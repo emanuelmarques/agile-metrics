@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import type { DataSet, History, Source } from '@agile/core';
+import { toDay, type DataSet, type History, type Source } from '@agile/core';
 import type { FastifyInstance } from 'fastify';
 import type { Deps } from '../app.ts';
+import { demoData } from '../demo.ts';
 import { syncDataSet } from '../jira/sync.ts';
 
 interface SyncState {
@@ -59,6 +60,13 @@ export function dataSetRoutes(app: FastifyInstance, deps: Deps) {
   };
 
   app.get('/api/datasets', async () => store.listDataSets());
+
+  app.post('/api/demo', async () => {
+    const { dataset, items, statuses } = demoData(toDay(new Date()));
+    store.saveDataSet(dataset);
+    store.replaceItems(dataset.id, items, { statuses, boardColumns: null }, new Date().toISOString());
+    return store.getDataSet(dataset.id);
+  });
 
   app.post<ById>('/api/datasets', async (request) =>
     save({
