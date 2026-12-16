@@ -1,10 +1,9 @@
 import { bucket, movingAverage, throughputByDay, throughputInsights, type Unit } from '@agile/core';
-import { useState } from 'react';
 import { Chart } from '../components/Chart.tsx';
 import { useLocalControls } from '../components/useLocalControls.ts';
 import { ViewFrame } from '../components/ViewFrame.tsx';
 import { monthName, shortDay } from '../format.ts';
-import { useApp, useViewData } from '../state.tsx';
+import { useApp, useViewData, useOption } from '../state.tsx';
 import { itemsTooltip, NumberField, SelectField, Toggle } from './common.tsx';
 import { META } from './meta.ts';
 
@@ -12,10 +11,10 @@ export function Throughput() {
   const local = useLocalControls();
   const { items, range } = useViewData(local);
   const { openItems } = useApp();
-  const [unit, setUnit] = useState<Unit>('week');
-  const [showAverage, setShowAverage] = useState(true);
-  const [window, setWindow] = useState<number | ''>(10);
-  const [cursor, setCursor] = useState(false);
+  const [unit, setUnit] = useOption<Unit>('unit', 'week');
+  const [showAverage, setShowAverage] = useOption('showAverage', true);
+  const [window, setWindow] = useOption<number | ''>('window', 10);
+  const [cursor, setCursor] = useOption('cursor', false);
 
   const daily = throughputByDay(items, range.from, range.to);
   const buckets = bucket(daily, unit);

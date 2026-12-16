@@ -1,7 +1,6 @@
 import { dayToIso, throughputSamples, toDay, type Day, type Item } from '@agile/core';
-import { useState } from 'react';
 import { longDay } from '../format.ts';
-import { useApp } from '../state.tsx';
+import { useApp, useOption } from '../state.tsx';
 import { NumberField, SelectField, type Range } from './common.tsx';
 
 type HistoryChoice = 'above' | '30' | '90' | '180' | 'all' | 'custom';
@@ -18,10 +17,10 @@ export function DateField({ label, value, onChange }: { label: string; value: Da
 /** The inputs both forecasts share: which history to sample, how much to scale it, and how many trials. */
 export function useForecastInputs(items: Item[], above: Range) {
   const { today, historyFrom } = useApp();
-  const [choice, setChoice] = useState<HistoryChoice>('above');
-  const [custom, setCustom] = useState<Range>({ from: today - 90, to: today - 1 });
-  const [scale, setScale] = useState<number | ''>(1);
-  const [trials, setTrials] = useState(10_000);
+  const [choice, setChoice] = useOption<HistoryChoice>('choice', 'above');
+  const [custom, setCustom] = useOption<Range>('custom', { from: today - 90, to: today - 1 });
+  const [scale, setScale] = useOption<number | ''>('scale', 1);
+  const [trials, setTrials] = useOption('trials', 10_000);
 
   const history: Range =
     choice === 'above' ? above

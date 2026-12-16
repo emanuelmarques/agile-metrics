@@ -1,10 +1,10 @@
 import { dayParts, when, type Day } from '@agile/core';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Chart } from '../components/Chart.tsx';
 import { useLocalControls } from '../components/useLocalControls.ts';
 import { ViewFrame } from '../components/ViewFrame.tsx';
 import { monthName, shortDay } from '../format.ts';
-import { useApp, useViewData } from '../state.tsx';
+import { useApp, useViewData, useOption } from '../state.tsx';
 import { NumberField } from './common.tsx';
 import { distribution } from './distribution.ts';
 import { META } from './meta.ts';
@@ -61,9 +61,9 @@ export function When() {
   const local = useLocalControls();
   const { items, range } = useViewData(local);
   const { today } = useApp();
-  const [start, setStart] = useState(today);
-  const [low, setLow] = useState<number | ''>(20);
-  const [high, setHigh] = useState<number | ''>('');
+  const [start, setStart] = useOption('start', today);
+  const [low, setLow] = useOption<number | ''>('low', 20);
+  const [high, setHigh] = useOption<number | ''>('high', '');
   const { samples, scale, trials, controls } = useForecastInputs(items, range);
   const meta = META.when;
 

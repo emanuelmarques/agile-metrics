@@ -1,9 +1,9 @@
 import { howMany } from '@agile/core';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Chart } from '../components/Chart.tsx';
 import { useLocalControls } from '../components/useLocalControls.ts';
 import { ViewFrame } from '../components/ViewFrame.tsx';
-import { useApp, useViewData } from '../state.tsx';
+import { useApp, useViewData, useOption } from '../state.tsx';
 import { distribution } from './distribution.ts';
 import { META } from './meta.ts';
 import { CONFIDENCE, Confidence, DateField, dateText, historyNote, useForecastInputs } from './monteCarlo.tsx';
@@ -12,8 +12,8 @@ export function HowMany() {
   const local = useLocalControls();
   const { items, range } = useViewData(local);
   const { today } = useApp();
-  const [start, setStart] = useState(today + 1);
-  const [end, setEnd] = useState(today + 30);
+  const [start, setStart] = useOption('start', today + 1);
+  const [end, setEnd] = useOption('end', today + 30);
   const { samples, scale, trials, controls } = useForecastInputs(items, range);
   const meta = META['how-many'];
 

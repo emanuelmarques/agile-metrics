@@ -1,9 +1,8 @@
 import { flowEfficiency } from '@agile/core';
-import { useState } from 'react';
 import { Chart } from '../components/Chart.tsx';
 import { useLocalControls } from '../components/useLocalControls.ts';
 import { ViewFrame } from '../components/ViewFrame.tsx';
-import { useApp, useViewData } from '../state.tsx';
+import { useApp, useViewData, useOption } from '../state.tsx';
 import { Toggle } from './common.tsx';
 import { distribution } from './distribution.ts';
 import { META } from './meta.ts';
@@ -14,10 +13,10 @@ export function FlowEfficiency() {
   const local = useLocalControls();
   const { items, range, mapping } = useViewData(local);
   const { openItems } = useApp();
-  const [blockedIsIdle, setBlockedIsIdle] = useState(true);
-  const [includeZero, setIncludeZero] = useState(false);
-  const [includeShort, setIncludeShort] = useState(false);
-  const [queues, setQueues] = useState<string[] | null>(null);
+  const [blockedIsIdle, setBlockedIsIdle] = useOption('blockedIsIdle', true);
+  const [includeZero, setIncludeZero] = useOption('includeZero', false);
+  const [includeShort, setIncludeShort] = useOption('includeShort', false);
+  const [queues, setQueues] = useOption<string[] | null>('queues', null);
   const meta = META['flow-efficiency'];
 
   const active = mapping.stages.filter((s) => s.kind === 'active');

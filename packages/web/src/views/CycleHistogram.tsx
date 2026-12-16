@@ -1,9 +1,8 @@
 import { cycleTimeInsights, cycleTimes, histogram, percentileAtMost } from '@agile/core';
-import { useState } from 'react';
 import { Chart } from '../components/Chart.tsx';
 import { useLocalControls } from '../components/useLocalControls.ts';
 import { ViewFrame } from '../components/ViewFrame.tsx';
-import { useApp, useViewData } from '../state.tsx';
+import { useApp, useViewData, useOption } from '../state.tsx';
 import { Toggle } from './common.tsx';
 import { distribution, percentages } from './distribution.ts';
 import { META } from './meta.ts';
@@ -12,7 +11,7 @@ export function CycleHistogram() {
   const local = useLocalControls();
   const { items, range } = useViewData(local);
   const { openItems } = useApp();
-  const [includeBlocked, setIncludeBlocked] = useState(true);
+  const [includeBlocked, setIncludeBlocked] = useOption('includeBlocked', true);
   const meta = META['cycle-time-histogram'];
 
   const points = cycleTimes(items, range, includeBlocked);

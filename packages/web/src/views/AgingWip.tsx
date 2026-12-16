@@ -1,9 +1,8 @@
 import { agingInsights, agingWip, cycleTimes, PACE_PERCENTILES, paceBands, percentileAtMost, type AgingPoint } from '@agile/core';
-import { useState } from 'react';
 import { Chart } from '../components/Chart.tsx';
 import { useLocalControls } from '../components/useLocalControls.ts';
 import { ViewFrame } from '../components/ViewFrame.tsx';
-import { useApp, useViewData } from '../state.tsx';
+import { useApp, useViewData, useOption } from '../state.tsx';
 import { ColorBy, colourGroups, dayTitle, itemsTooltip, NumberField, percentileLines, SelectField, Toggle } from './common.tsx';
 import { META } from './meta.ts';
 
@@ -13,13 +12,13 @@ export function AgingWip() {
   const local = useLocalControls();
   const { items, range, mapping } = useViewData(local);
   const { openItems, today } = useApp();
-  const [replay, setReplay] = useState<number | null>(null);
-  const [stalledAfter, setStalledAfter] = useState<number | ''>(7);
-  const [marker, setMarker] = useState<Marker>('diamond');
-  const [highlightStalled, setHighlight] = useState(true);
-  const [showBands, setBands] = useState(true);
-  const [cursor, setCursor] = useState(false);
-  const [colorBy, setColorBy] = useState('');
+  const [replay, setReplay] = useOption<number | null>('replay', null);
+  const [stalledAfter, setStalledAfter] = useOption<number | ''>('stalledAfter', 7);
+  const [marker, setMarker] = useOption<Marker>('marker', 'diamond');
+  const [highlightStalled, setHighlight] = useOption('highlightStalled', true);
+  const [showBands, setBands] = useOption('showBands', true);
+  const [cursor, setCursor] = useOption('cursor', false);
+  const [colorBy, setColorBy] = useOption('colorBy', '');
 
   const asOf = Math.min(replay ?? today, today);
   const columns = mapping.stages.map((stage, index) => ({ stage, index })).filter((c) => c.stage.kind === 'active');

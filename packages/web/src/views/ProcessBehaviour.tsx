@@ -1,10 +1,9 @@
 import { cycleTimes, processBehaviour, toDay, type SignalRule } from '@agile/core';
-import { useState } from 'react';
 import { Chart } from '../components/Chart.tsx';
 import { useLocalControls } from '../components/useLocalControls.ts';
 import { ViewFrame } from '../components/ViewFrame.tsx';
 import { escapeHtml, shortDay } from '../format.ts';
-import { useApp, useViewData } from '../state.tsx';
+import { useApp, useViewData, useOption } from '../state.tsx';
 import { percentileLines, Toggle } from './common.tsx';
 import { META } from './meta.ts';
 
@@ -21,9 +20,9 @@ export function ProcessBehaviour() {
   const local = useLocalControls();
   const { items, range } = useViewData(local);
   const { openItems } = useApp();
-  const [includeBlocked, setIncludeBlocked] = useState(true);
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
+  const [includeBlocked, setIncludeBlocked] = useOption('includeBlocked', true);
+  const [from, setFrom] = useOption('from', '');
+  const [to, setTo] = useOption('to', '');
   const meta = META['process-behaviour'];
 
   const points = [...cycleTimes(items, range, includeBlocked)].sort((a, b) => a.end - b.end || a.item.raw.key.localeCompare(b.item.raw.key, 'en', { numeric: true }));

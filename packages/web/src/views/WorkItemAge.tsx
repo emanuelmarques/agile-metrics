@@ -1,9 +1,8 @@
 import { wipAgeInsights, wipByDay } from '@agile/core';
-import { useState } from 'react';
 import { Chart } from '../components/Chart.tsx';
 import { useLocalControls } from '../components/useLocalControls.ts';
 import { ViewFrame } from '../components/ViewFrame.tsx';
-import { useApp, useViewData } from '../state.tsx';
+import { useApp, useViewData, useOption } from '../state.tsx';
 import { dayAxis, dayTitle, grid, slider, Toggle, useZoom } from './common.tsx';
 import { META } from './meta.ts';
 
@@ -12,8 +11,8 @@ export function WorkItemAge() {
   const { items, range } = useViewData(local);
   const { openItems } = useApp();
   const [zoom, setZoom] = useZoom(range);
-  const [showAverage, setAverage] = useState(true);
-  const [showTotal, setTotal] = useState(true);
+  const [showAverage, setAverage] = useOption('showAverage', true);
+  const [showTotal, setTotal] = useOption('showTotal', true);
 
   const series = wipByDay(items, range.from, range.to);
   const visible = series.filter((s) => s.day >= zoom.from && s.day <= zoom.to);

@@ -1,10 +1,9 @@
 import { cfd, cfdSummary } from '@agile/core';
-import { useState } from 'react';
 import { Chart } from '../components/Chart.tsx';
 import { useLocalControls } from '../components/useLocalControls.ts';
 import { ViewFrame } from '../components/ViewFrame.tsx';
 import { escapeHtml } from '../format.ts';
-import { useViewData } from '../state.tsx';
+import { useViewData, useOption } from '../state.tsx';
 import { dayAxis, dayTitle, slider, Toggle, useZoom } from './common.tsx';
 import { META } from './meta.ts';
 
@@ -15,9 +14,9 @@ export function Cfd() {
   const local = useLocalControls();
   const { items, range, mapping } = useViewData(local);
   const [zoom, setZoom] = useZoom(range);
-  const [smooth, setSmooth] = useState(false);
-  const [legend, setLegend] = useState(true);
-  const [rates, setRates] = useState(false);
+  const [smooth, setSmooth] = useOption('smooth', false);
+  const [legend, setLegend] = useOption('legend', true);
+  const [rates, setRates] = useOption('rates', false);
 
   const stages = mapping.stages;
   const series = cfd(items, stages.length, range.from, range.to);

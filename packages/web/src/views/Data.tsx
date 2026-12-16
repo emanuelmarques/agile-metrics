@@ -4,7 +4,7 @@ import { useLocalControls } from '../components/useLocalControls.ts';
 import { ViewFrame } from '../components/ViewFrame.tsx';
 import { download, toCsv, type Cell } from '../csv.ts';
 import { formatDay, safeUrl, type DateFormat } from '../format.ts';
-import { useApp, useViewData } from '../state.tsx';
+import { useApp, useViewData, useOption } from '../state.tsx';
 import { META } from './meta.ts';
 
 type TableView = 'basic' | 'cycle' | 'throughput' | 'wip' | 'raw';
@@ -32,9 +32,9 @@ export function Data() {
   const local = useLocalControls();
   const { items, derived, mapping } = useViewData(local);
   const { today } = useApp();
-  const [view, setView] = useState<TableView>('basic');
+  const [view, setView] = useOption<TableView>('view', 'basic');
   const [format, setFormat] = useState<DateFormat>((localStorage.getItem('dateFormat') as DateFormat) || 'iso');
-  const [sort, setSort] = useState<{ column: number; down: boolean }>({ column: 0, down: false });
+  const [sort, setSort] = useOption<{ column: number; down: boolean }>('sort', { column: 0, down: false });
   const [highlight, setHighlight] = useState('');
 
   const { columns, rows } = useMemo((): { columns: Column[]; rows: Row[] } => {

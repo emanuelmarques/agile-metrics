@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
 import { api, type SavedView } from '../api.ts';
-import { defaultControls, useApp, type Controls } from '../state.tsx';
+import { defaultControls, useApp, type Controls, type Options } from '../state.tsx';
 import { Popover } from './Popover.tsx';
 
 interface State {
   controls: Controls;
   page: string;
+  options?: Options;
 }
 
+const prefix = (page: string) => `${page.replace(/^#\/?/, '') || 'dashboard'}.`;
+const without = (options: Options, page: string) => Object.fromEntries(Object.entries(options).filter(([key]) => !key.startsWith(prefix(page))));
+
 export function SavedViews() {
-  const { dataSet, controls, setControls } = useApp();
+  const { dataSet, controls, setControls, options, setOptions } = useApp();
   const [views, setViews] = useState<SavedView[]>([]);
   const [name, setName] = useState('');
   const [error, setError] = useState('');
@@ -33,6 +37,8 @@ export function SavedViews() {
             onClick={() => {
               const state = view.state as State;
               setControls({ ...defaultControls, ...state.controls });
+              // The saved chart goes back to exactly what was saved; other charts are left alone.
+              setOptions((current) => ({ ...without(current, state.page), ...state.options }));
               location.hash = state.page;
             }}
           >
@@ -48,7 +54,9 @@ export function SavedViews() {
         className="row"
         onSubmit={(e) => {
           e.preventDefault();
-          const view = { id: crypto.randomUUID(), name: name.trim(), state: { controls, page: location.hash } satisfies State };
+          const page = location.hash;
+          const own = Object.fromEntries(Object.entries(options).filter(([key]) => key.startsWith(prefix(page))));
+          const view = { id: crypto.randomUUID(), name: name.trim(), state: { controls, page, options: own } satisfies State };
           if (view.name) void run(api.saveView(id, view)).then(() => setName(''));
         }}
       >

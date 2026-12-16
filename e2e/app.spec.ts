@@ -4,6 +4,8 @@ import { META, type ViewId } from '../packages/web/src/views/meta.ts';
 const CHARTS = (Object.keys(META) as ViewId[]).filter((id) => id !== 'dashboard' && id !== 'data');
 
 test.beforeAll(async ({ request }) => {
+  // Views saved by an earlier, interrupted run are removed with the data set.
+  await request.delete('/api/datasets/demo');
   expect((await request.post('/api/demo')).ok()).toBe(true);
 });
 
@@ -83,4 +85,25 @@ test('the dashboard is the first page, and its blocks can be hidden', async ({ p
   await filterOnEpics(page);
   await expect(page.locator('p.empty')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('a saved view also brings back the options and filters of that chart', async ({ page }) => {
+  await page.goto('/#/cycle-time-scatterplot');
+  const controls = page.getByLabel('Controls for all charts');
+  const chart = page.getByLabel('Controls for this chart');
+  await chart.getByLabel('Unit').selectOption('week');
+  await chart.getByText('Chart filters').click();
+  await chart.getByLabel('Bug').check();
+  await controls.getByText('Saved views').click();
+  await controls.getByLabel('View name').fill('Bugs in weeks');
+  await controls.getByRole('button', { name: 'Save' }).click();
+  await expect(controls.getByRole('button', { name: 'Bugs in weeks', exact: true })).toBeVisible();
+
+  await page.reload();
+  await expect(chart.getByLabel('Unit')).toHaveValue('day');
+  await controls.getByText('Saved views').click();
+  await controls.getByRole('button', { name: 'Bugs in weeks', exact: true }).click();
+  await expect(chart.getByLabel('Unit')).toHaveValue('week');
+  await expect(chart.getByText('Chart filters (1)')).toBeVisible();
+  await controls.getByRole('button', { name: 'Delete Bugs in weeks' }).click();
 });

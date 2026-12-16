@@ -1,9 +1,8 @@
 import { cycleTimeInsights, cycleTimes, percentileAtMost, type CycleTimePoint, type Item } from '@agile/core';
-import { useState } from 'react';
 import { Chart } from '../components/Chart.tsx';
 import { useLocalControls } from '../components/useLocalControls.ts';
 import { ViewFrame } from '../components/ViewFrame.tsx';
-import { useApp, useViewData } from '../state.tsx';
+import { useApp, useViewData, useOption } from '../state.tsx';
 import { ColorBy, colourGroups, dayAxis, dayTitle, grid, itemsTooltip, NumberField, percentileLines, SelectField, slider, Toggle, useZoom } from './common.tsx';
 import { META } from './meta.ts';
 
@@ -16,14 +15,14 @@ export function Scatterplot() {
   const { items, range } = useViewData(local);
   const { openItems } = useApp();
   const [zoom, setZoom] = useZoom(range);
-  const [shown, setShown] = useState([50, 85, 95]);
-  const [custom, setCustom] = useState<(number | '')[]>(['', '']);
-  const [sle, setSle] = useState('85');
-  const [includeBlocked, setIncludeBlocked] = useState(true);
-  const [unit, setUnit] = useState<Unit>('day');
-  const [colorBy, setColorBy] = useState('');
-  const [trend, setTrend] = useState<Trend>('none');
-  const [interval, setInterval] = useState<number | ''>(14);
+  const [shown, setShown] = useOption('shown', [50, 85, 95]);
+  const [custom, setCustom] = useOption<(number | '')[]>('custom', ['', '']);
+  const [sle, setSle] = useOption('sle', '85');
+  const [includeBlocked, setIncludeBlocked] = useOption('includeBlocked', true);
+  const [unit, setUnit] = useOption<Unit>('unit', 'day');
+  const [colorBy, setColorBy] = useOption('colorBy', '');
+  const [trend, setTrend] = useOption<Trend>('trend', 'none');
+  const [interval, setInterval] = useOption<number | ''>('interval', 14);
 
   const inUnit = (days: number) => Math.ceil(days / UNITS[unit]);
   const all = cycleTimes(items, range, includeBlocked);

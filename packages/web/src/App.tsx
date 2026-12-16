@@ -7,7 +7,7 @@ import { Connection } from './setup/Connection.tsx';
 import { DataSets } from './setup/DataSets.tsx';
 import { MappingEditor } from './setup/Mapping.tsx';
 import { Setup } from './setup/Setup.tsx';
-import { AppProvider, useApp } from './state.tsx';
+import { AppProvider, useApp, ViewName } from './state.tsx';
 import { VIEWS } from './views/registry.ts';
 
 const useHash = () =>
@@ -96,7 +96,9 @@ function Page({ page }: { page: string }) {
   return (
     <>
       {view.id !== 'data' && <ControlsBar />}
-      <Current key={`${view.id}:${dataSet.id}`} />
+      <ViewName value={view.id}>
+        <Current key={`${view.id}:${dataSet.id}`} />
+      </ViewName>
     </>
   );
 }

@@ -1,11 +1,10 @@
 import { daysPerStage, fieldValues, heatMap, type Item } from '@agile/core';
-import { useState } from 'react';
 import { Chart } from '../components/Chart.tsx';
 import { useFields } from '../components/Filters.tsx';
 import { useLocalControls } from '../components/useLocalControls.ts';
 import { ViewFrame } from '../components/ViewFrame.tsx';
 import { escapeHtml } from '../format.ts';
-import { useApp, useViewData } from '../state.tsx';
+import { useApp, useViewData, useOption } from '../state.tsx';
 import { SelectField } from './common.tsx';
 import { META } from './meta.ts';
 
@@ -23,8 +22,8 @@ export function HeatMap() {
   const { items, range, mapping } = useViewData(local);
   const { openItems, today } = useApp();
   const fields = useFields();
-  const [field, setField] = useState('type');
-  const [palette, setPalette] = useState<Palette>('blue-red');
+  const [field, setField] = useOption('field', 'type');
+  const [palette, setPalette] = useOption<Palette>('palette', 'blue-red');
   const meta = META['heat-map'];
 
   // Work finished inside the period, plus everything still in progress.

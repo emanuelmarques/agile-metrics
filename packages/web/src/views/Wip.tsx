@@ -1,9 +1,8 @@
 import { daysPerStage, movingAverage, wipByDay, wipInsights } from '@agile/core';
-import { useState } from 'react';
 import { Chart } from '../components/Chart.tsx';
 import { useLocalControls } from '../components/useLocalControls.ts';
 import { ViewFrame } from '../components/ViewFrame.tsx';
-import { useApp, useViewData } from '../state.tsx';
+import { useApp, useViewData, useOption } from '../state.tsx';
 import { dayAxis, dayTitle, grid, NumberField, slider, Toggle, useZoom } from './common.tsx';
 import { META } from './meta.ts';
 
@@ -12,9 +11,9 @@ export function Wip() {
   const { items, range, mapping } = useViewData(local);
   const { openItems, controls, today } = useApp();
   const [zoom, setZoom] = useZoom(range);
-  const [showAverage, setShowAverage] = useState(true);
-  const [window, setWindow] = useState<number | ''>(14);
-  const [cursor, setCursor] = useState(false);
+  const [showAverage, setShowAverage] = useOption('showAverage', true);
+  const [window, setWindow] = useOption<number | ''>('window', 14);
+  const [cursor, setCursor] = useOption('cursor', false);
 
   const series = wipByDay(items, range.from, range.to);
   const visible = series.filter((s) => s.day >= zoom.from && s.day <= zoom.to).map((s) => s.items.length);

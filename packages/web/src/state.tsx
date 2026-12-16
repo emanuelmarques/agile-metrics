@@ -12,6 +12,9 @@ export interface Controls {
   idealWip: { min?: number; max?: number };
 }
 
+/** Keyed by chart and option, for example "wip.showAverage". Only changed options are present. */
+export type Options = Record<string, unknown>;
+
 export const defaultControls: Controls = { period: { kind: 'last90' }, filter: {}, hiddenStages: [], idealWip: {} };
 
 export interface DialogRow {
@@ -31,6 +34,9 @@ interface AppState {
   historyFrom: Day | null;
   controls: Controls;
   setControls(change: Partial<Controls>): void;
+  /** Choices made on individual charts, so that saved views can keep them. */
+  options: Options;
+  setOptions(change: (current: Options) => Options): void;
   sync: SyncState | null;
   syncNow(id?: string): Promise<void>;
   select(id: string): void;
@@ -62,6 +68,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [selected, setSelected] = useState<string | null>(remembered('dataSet'));
   const [data, setData] = useState<{ id: string; data: DataSetData } | null>(null);
   const [controls, setAll] = useState<Controls>(defaultControls);
+  const [options, setOptions] = useState<Options>({});
   const [sync, setSync] = useState<(SyncState & { id: string }) | null>(null);
   const [dialog, setDialog] = useState<AppState['dialog']>(null);
   const autoSynced = useRef(new Set<string>());
@@ -73,6 +80,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('dataSet', next);
     setSelected(next);
     setAll((c) => ({ ...c, filter: {}, hiddenStages: [] }));
+    setOptions({});
   }, []);
 
   const reload = useCallback(async (selectId?: string) => {
@@ -135,7 +143,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       value={{
         ready, error, connection, dataSets, dataSet,
         data: data && data.id === id ? data.data : null,
-        today, historyFrom, controls,
+        today, historyFrom, controls, options, setOptions,
         setControls: (change) => setAll((c) => ({ ...c, ...change })),
         sync: sync && sync.id === id ? sync : null,
         syncNow, select, reload, dialog, openItems,
@@ -145,6 +153,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       {children}
     </Context>
   );
+}
+
+/** The chart being shown; it prefixes the names of its options. */
+export const ViewName = createContext('');
+
+/** Like useState, for a choice made on a chart. */
+export function useOption<T>(name: string, initial: T): [T, (value: T) => void] {
+  const { options, setOptions } = useApp();
+  const key = `${useContext(ViewName)}.${name}`;
+  const value = key in options ? (options[key] as T) : initial;
+  return [value, (next) => setOptions((current) => ({ ...current, [key]: next }))];
 }
 
 export interface ViewData {
