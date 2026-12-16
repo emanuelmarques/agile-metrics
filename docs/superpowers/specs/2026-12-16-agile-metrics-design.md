@@ -18,7 +18,7 @@ Assumed motivation, not yet confirmed: having these metrics without paying a per
 
 - Connect to Jira with a personal API token, configured in the UI.
 - Deliver the views and controls in the feature specification, on Jira data.
-- One user, on their own Windows computer, no logins.
+- One user, on their own Windows or macOS computer, no logins.
 - From first start to first dashboard in a few guided steps, without reading documentation.
 - Code in a private GitHub repository named `agile-metrics`.
 
@@ -73,7 +73,7 @@ Libraries **(builder's call)**: Fastify for the server, SQLite through the `node
 ### Security
 
 - The server listens on `127.0.0.1` only (port 4680, configurable) and rejects requests with a different `Host` or `Origin`, so another page open in the browser cannot use it.
-- The token is encrypted with Windows data protection (DPAPI, current user). The screen shows only the last 4 characters; the token never goes back to the browser or into logs.
+- The token is encrypted for the current user: with Windows data protection (DPAPI) on Windows, and on macOS with AES-256-GCM using a random key kept in the login Keychain. As on Windows, programs run by the same user could read it. The screen shows only the last 4 characters; the token never goes back to the browser or into logs.
 - The Jira address must be `https://*.atlassian.net`.
 - The database and settings live in `data/`, inside the project folder, ignored by Git.
 
@@ -211,7 +211,7 @@ Each step is usable. The work is complete only with all five.
 
 ## 12. Delivery
 
-- `npm install` and `npm start`; a `start.cmd` shortcut that starts the server and opens the browser.
+- `npm install` and `npm start`; a `start.cmd` (Windows) or `start.command` (macOS) shortcut that starts the server and opens the browser.
 - README in English with installation and token creation.
 - Private repository on GitHub.
 

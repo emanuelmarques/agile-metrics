@@ -42,7 +42,7 @@ export function Connection({ onSaved }: { onSaved?: () => void }) {
     <section className="view narrow">
       <header>
         <h1>Jira connection</h1>
-        <p className="subtitle">Your token stays on this computer, encrypted by Windows. The app only reads from Jira.</p>
+        <p className="subtitle">Your token stays on this computer, encrypted for your user account. The app only reads from Jira.</p>
       </header>
       {daysLeft !== null && daysLeft <= 14 && (
         <p className="warning">{daysLeft < 0 ? 'The token has expired.' : `The token expires in ${daysLeft} days.`} Create a new one and save it here.</p>

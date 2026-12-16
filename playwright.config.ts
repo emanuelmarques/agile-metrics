@@ -9,7 +9,7 @@ export default defineConfig({
   // One server and one data folder are shared by all tests.
   workers: 1,
   reporter: 'list',
-  // The browser already installed with Windows, so nothing has to be downloaded.
+  // Windows already has Edge. Elsewhere, run "npx playwright install chromium" once.
   use: { baseURL: `http://127.0.0.1:${port}`, channel: process.platform === 'win32' ? 'msedge' : undefined },
   webServer: {
     command: 'node packages/server/src/index.ts',

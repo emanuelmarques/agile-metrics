@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { buildApp } from './app.ts';
-import { dpapiSecretBox } from './secrets.ts';
+import { browserCommand, secretBoxFor } from './platform.ts';
 import { openStore } from './store.ts';
 
 const root = join(import.meta.dirname, '../../..');
@@ -11,12 +11,15 @@ const url = `http://127.0.0.1:${port}`;
 /** With --open, the app is shown in the default browser. BROWSER=none turns that off. */
 function openBrowser() {
   if (!process.argv.includes('--open') || process.env.BROWSER === 'none') return;
-  spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore' }).unref();
+  const [command, args] = browserCommand(process.platform, url);
+  spawn(command, args, { detached: true, stdio: 'ignore' })
+    .on('error', () => console.log(`Open ${url} in your browser.`))
+    .unref();
 }
 
 const app = buildApp({
   store: openStore(process.env.DATA_DIR || join(root, 'data')),
-  secrets: dpapiSecretBox(),
+  secrets: secretBoxFor(process.platform),
   fetch: globalThis.fetch,
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   port,

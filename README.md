@@ -11,14 +11,19 @@ The app only reads from Jira. It never changes anything there.
 
 ## Requirements
 
-- Windows 10 or 11 (the token is protected with Windows encryption).
+- Windows 10 or 11, or macOS.
 - [Node.js](https://nodejs.org) 24 or newer.
 - A Jira Cloud site (`https://your-team.atlassian.net`) and an account on it.
 
 ## Start
 
-Double-click `start.cmd`. The first start installs what is needed, then your browser opens at
-<http://127.0.0.1:4680>. Keep the black window open while you use the app.
+Double-click `start.cmd` on Windows, or `start.command` on macOS. The first start installs what is
+needed, then your browser opens at <http://127.0.0.1:4680>. Keep the terminal window open while you
+use the app.
+
+On macOS, if you downloaded the code as a ZIP, the first time you may need to right-click
+`start.command` and choose **Open**, or allow it in **System Settings** → **Privacy & Security**. If it
+says you have no permission to run it, run `chmod +x start.command` in this folder.
 
 After updating the code, run `npm ci` once before starting.
 
@@ -50,7 +55,11 @@ How each number is calculated is described in the
 | What | Where |
 | --- | --- |
 | Jira items, settings and saved views | the `data` folder inside this folder |
-| API token | in the same folder, encrypted for your Windows account only |
+| API token | in the same folder, encrypted for your user account only |
+
+On Windows the token is encrypted with Windows data protection. On macOS it is encrypted with a key
+that the app keeps in your login Keychain, as an item called `agile-metrics`. A `data` folder copied to
+another computer cannot open the token there: enter it again.
 
 Nothing is sent anywhere except the requests to your own Jira site. The app listens on your computer
 only (`127.0.0.1`) and is not reachable from the network.
@@ -65,12 +74,15 @@ To delete everything:
 
 ## Development
 
-```powershell
+```sh
 npm ci
 npm test          # calculations and server
 npm run build     # type check and build the screens
-npm run e2e       # screens, in the Microsoft Edge that comes with Windows
+npm run e2e       # screens
 ```
+
+The screen tests use the Microsoft Edge that comes with Windows. On macOS, run
+`npx playwright install chromium` once. Every push is tested on both systems with GitHub Actions.
 
 - `packages/core`: metric calculations, no dependencies.
 - `packages/server`: local server, Jira synchronisation and storage.
