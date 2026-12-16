@@ -50,6 +50,13 @@ Then:
 How each number is calculated is described in the
 [design document](docs/superpowers/specs/2026-12-16-agile-metrics-design.md).
 
+## Several boards
+
+Add one data set per board in **Data sets** → **New data set from Jira**, and switch between them at
+the top of the page. Each board remembers its own period, filters, visible stages, target WIP and
+hidden dashboard blocks, and has its own address that you can bookmark or open in a second tab. Options
+of a single chart are not remembered: use **Saved views** for those.
+
 ## Your data
 
 | What | Where |

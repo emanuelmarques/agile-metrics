@@ -6,11 +6,15 @@ test.beforeAll(async ({ request }) => {
   expect((await request.post('/api/demo')).ok()).toBe(true);
 });
 
+test.beforeEach(async ({ request }) => {
+  await request.put('/api/datasets/demo/settings', { data: {} });
+});
+
 test('every entry of the menu has an icon, grouped under headings', async ({ page }) => {
   await page.goto('/');
   const menu = page.getByRole('navigation', { name: 'Charts' });
   for (const id of Object.keys(META) as ViewId[]) {
-    await expect(menu.locator(`a[href="#/${id}"] svg`), id).toBeVisible();
+    await expect(menu.locator(`a[href="#/b/demo/${id}"] svg`), id).toBeVisible();
   }
   for (const group of ['Work in progress', 'Time', 'Delivery', 'Forecast']) {
     await expect(menu.getByText(group, { exact: true })).toBeVisible();

@@ -180,6 +180,21 @@ Each menu entry is the **chart name**, with the question it answers as a **subti
 
 Data sets and the Jira connection sit under a settings area. Each view has a "How to read this" panel and an empty state that says what is missing.
 
+### Several boards
+
+Added after the first release. A board is a data set.
+
+| Approach | For | Against |
+|---|---|---|
+| Keep shared settings | No work | Period and target WIP carry over from one board to the next |
+| **Separate each board** (chosen) | Each board is looked at in its own way; bookmarks and tabs per board | No overview of all boards |
+| Also an "All boards" page | One look at every team | More work; not asked for now |
+| Several Jira connections | Boards from different sites | More work; all boards are expected on one site |
+
+- Addresses are `#/b/<board>/<page>`. An address without a board, or with a deleted one, is completed with the last board used.
+- Period, filters, visible stages, target WIP and hidden dashboard blocks are stored per board in the database, and deleted with the board.
+- Options of a single chart last for the session only, because some are dates that go stale; saved views keep them.
+
 ### Insights
 
 Plain-language sentences computed by rules (no AI), next to each chart. For example:

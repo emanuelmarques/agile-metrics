@@ -9,6 +9,11 @@ test.beforeAll(async ({ request }) => {
   expect((await request.post('/api/demo')).ok()).toBe(true);
 });
 
+// Settings are remembered per board, so each test starts from the defaults.
+test.beforeEach(async ({ request }) => {
+  await request.put('/api/datasets/demo/settings', { data: {} });
+});
+
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
@@ -60,7 +65,7 @@ test('a saved view brings back the chart and its filters', async ({ page }) => {
   await page.reload();
   await controls.getByText('Saved views').click();
   await controls.getByRole('button', { name: 'Recent delivery', exact: true }).click();
-  await expect(page).toHaveURL(/#\/throughput$/);
+  await expect(page).toHaveURL(/#\/b\/demo\/throughput$/);
   await expect(controls.getByLabel('Period')).toHaveValue('last30');
   await expect(controls.getByLabel('View name')).toBeHidden();
   await controls.getByText('Saved views').click();

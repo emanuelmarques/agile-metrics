@@ -2,8 +2,9 @@ import {
   applyFilter, derive, historyStart, resolvePeriod, toDay, withHiddenStages,
   type DataSet, type Day, type Derived, type Filter, type Item, type Mapping, type Period,
 } from '@agile/core';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { api, type ConnectionInfo, type DataSetData, type SyncState } from './api.ts';
+import { boardHash, isGlobal, parseHash, type Route } from './route.ts';
 
 export interface Controls {
   period: Period;
@@ -16,6 +17,15 @@ export interface Controls {
 export type Options = Record<string, unknown>;
 
 export const defaultControls: Controls = { period: { kind: 'last90' }, filter: {}, hiddenStages: [], idealWip: {} };
+const noOptions: Options = {};
+
+/** How one board is being looked at; kept on the server, one per board. */
+interface BoardSettings {
+  controls: Controls;
+  dashboardHidden: string[];
+}
+
+const defaultSettings: BoardSettings = { controls: defaultControls, dashboardHidden: [] };
 
 export interface DialogRow {
   item: Item;
@@ -34,6 +44,12 @@ interface AppState {
   historyFrom: Day | null;
   controls: Controls;
   setControls(change: Partial<Controls>): void;
+  dashboardHidden: string[];
+  setDashboardHidden(hidden: string[]): void;
+  /** The page named by the address. */
+  page: string;
+  /** The address of a page on the board being shown. */
+  link(page: string): string;
   /** Choices made on individual charts, so that saved views can keep them. */
   options: Options;
   setOptions(change: (current: Options) => Options): void;
@@ -56,8 +72,17 @@ export function useApp(): AppState {
 
 const STALE_AFTER_MS = 4 * 60 * 60 * 1000;
 
-function remembered(key: string): string | null {
-  return localStorage.getItem(key);
+const LAST_BOARD = 'dataSet';
+
+function useRoute(): Route {
+  const hash = useSyncExternalStore(
+    (notify) => {
+      addEventListener('hashchange', notify);
+      return () => removeEventListener('hashchange', notify);
+    },
+    () => location.hash,
+  );
+  return useMemo(() => parseHash(hash), [hash]);
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -65,22 +90,60 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [connection, setConnection] = useState<ConnectionInfo>({ configured: false });
   const [dataSets, setDataSets] = useState<DataSet[]>([]);
-  const [selected, setSelected] = useState<string | null>(remembered('dataSet'));
-  const [data, setData] = useState<{ id: string; data: DataSetData } | null>(null);
-  const [controls, setAll] = useState<Controls>(defaultControls);
-  const [options, setOptions] = useState<Options>({});
+  const [selected, setSelected] = useState<string | null>(() => localStorage.getItem(LAST_BOARD));
+  // Each board keeps its own items, settings and chart options.
+  const [items, setItems] = useState<Record<string, DataSetData>>({});
+  const [settings, setSettings] = useState<Record<string, BoardSettings>>({});
+  const [chartOptions, setChartOptions] = useState<Record<string, Options>>({});
   const [sync, setSync] = useState<(SyncState & { id: string }) | null>(null);
   const [dialog, setDialog] = useState<AppState['dialog']>(null);
   const autoSynced = useRef(new Set<string>());
+  const latest = useRef(settings);
+  latest.current = settings;
+  const saving = useRef<Promise<unknown>>(Promise.resolve());
+  const route = useRoute();
 
-  const dataSet = dataSets.find((d) => d.id === selected) ?? dataSets[0] ?? null;
+  const known = (board: string | null) => dataSets.find((d) => d.id === board);
+  const dataSet = known(route.board) ?? known(selected) ?? dataSets[0] ?? null;
   const id = dataSet?.id;
 
-  const select = useCallback((next: string) => {
-    localStorage.setItem('dataSet', next);
-    setSelected(next);
-    setAll((c) => ({ ...c, filter: {}, hiddenStages: [] }));
-    setOptions({});
+  const remember = useCallback((board: string) => {
+    localStorage.setItem(LAST_BOARD, board);
+    setSelected(board);
+  }, []);
+
+  const select = useCallback((board: string) => {
+    remember(board);
+    const { page } = parseHash(location.hash);
+    if (!isGlobal(page)) location.hash = boardHash(board, page);
+  }, [remember]);
+
+  // The address always names the board it shows, so it can be bookmarked. An address without one, or
+  // with a board that is gone, is completed with the last board used.
+  useEffect(() => {
+    if (!ready || !id) return;
+    remember(id);
+    // Read again: the address may have moved since this page was drawn, and that move must stand.
+    const { board, page } = parseHash(location.hash);
+    if (!isGlobal(page) && !dataSets.some((d) => d.id === board)) {
+      history.replaceState(null, '', boardHash(id, page));
+      dispatchEvent(new HashChangeEvent('hashchange'));
+    }
+  }, [ready, id, route, dataSets, remember]);
+
+  useEffect(() => {
+    document.title = dataSet ? `${dataSet.name} · agile-metrics` : 'agile-metrics';
+  }, [dataSet?.name]);
+
+  const load = useCallback(async (board: string) => {
+    const [data, saved] = await Promise.all([api.items(board), api.settings(board)]);
+    // What is already in memory is newer than what was on its way from the server.
+    setSettings((all) =>
+      all[board]
+        ? all
+        : { ...all, [board]: { controls: { ...defaultControls, ...(saved.controls as Partial<Controls>) }, dashboardHidden: saved.dashboardHidden ?? [] } },
+    );
+    setItems((all) => ({ ...all, [board]: data }));
   }, []);
 
   const reload = useCallback(async (selectId?: string) => {
@@ -88,24 +151,43 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const [info, list] = await Promise.all([api.connection(), api.dataSets()]);
       setConnection(info);
       setDataSets(list);
+      const exists = (board: string | null | undefined) => list.find((d) => d.id === board);
+      const chosen = exists(selectId) ?? exists(parseHash(location.hash).board) ?? exists(localStorage.getItem(LAST_BOARD)) ?? list[0];
+      // Settings of boards that no longer exist are forgotten.
+      setSettings((all) => Object.fromEntries(Object.entries(all).filter(([board]) => exists(board))));
+      if (chosen) await load(chosen.id);
       if (selectId) select(selectId);
-      const current = selectId ?? remembered('dataSet') ?? list[0]?.id;
-      const chosen = list.find((d) => d.id === current) ?? list[0];
-      if (chosen) setData({ id: chosen.id, data: await api.items(chosen.id) });
-      else setData(null);
       setError(null);
     } catch (e) {
       setError((e as Error).message);
     }
     setReady(true);
-  }, [select]);
+  }, [select, load]);
 
   useEffect(() => void reload(), [reload]);
 
   useEffect(() => {
-    if (!id) return;
-    api.items(id).then((d) => setData({ id, data: d }), (e: Error) => setError(e.message));
+    if (id) load(id).catch((e: Error) => setError(e.message));
+  }, [id, load]);
+
+  const change = useCallback((changes: Partial<BoardSettings> | ((current: BoardSettings) => Partial<BoardSettings>)) => {
+    const current = id ? latest.current[id] : undefined;
+    if (!id || !current) return;
+    const next = { ...current, ...(typeof changes === 'function' ? changes(current) : changes) };
+    latest.current = { ...latest.current, [id]: next };
+    setSettings((all) => ({ ...all, [id]: next }));
+    // One save at a time, so that an older one never lands last.
+    saving.current = saving.current
+      .then(() => api.saveSettings(id, { controls: { ...next.controls }, dashboardHidden: next.dashboardHidden }))
+      .catch((e: Error) => setError(e.message));
   }, [id]);
+
+  const setOptions = useCallback(
+    (update: (current: Options) => Options) => {
+      if (id) setChartOptions((all) => ({ ...all, [id]: update(all[id] ?? {}) }));
+    },
+    [id],
+  );
 
   const syncNow = useCallback(async (target?: string) => {
     const syncId = target ?? id;
@@ -131,6 +213,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!dataSet.lastSync || Date.now() - Date.parse(dataSet.lastSync) > STALE_AFTER_MS) void syncNow(dataSet.id);
   }, [dataSet, connection, syncNow]);
 
+  const current = (id && settings[id]) || defaultSettings;
+  const options = (id && chartOptions[id]) || noOptions;
   const today = toDay(new Date());
   const historyFrom = dataSet ? historyStart(dataSet.history, today) : null;
 
@@ -149,9 +233,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     <Context
       value={{
         ready, error, connection, dataSets, dataSet,
-        data: data && data.id === id ? data.data : null,
-        today, historyFrom, controls, options, setOptions,
-        setControls: (change) => setAll((c) => ({ ...c, ...change })),
+        data: id && items[id] && settings[id] ? items[id] : null,
+        today, historyFrom, options, setOptions,
+        controls: current.controls,
+        setControls: (changes) => change((board) => ({ controls: { ...board.controls, ...changes } })),
+        dashboardHidden: current.dashboardHidden,
+        setDashboardHidden: (dashboardHidden) => change({ dashboardHidden }),
+        page: route.page,
+        link: (page) => (id && !isGlobal(page) ? boardHash(id, page) : `#/${page}`),
         sync: sync && sync.id === id ? sync : null,
         syncNow, select, reload, dialog, openItems,
         closeDialog: () => setDialog(null),

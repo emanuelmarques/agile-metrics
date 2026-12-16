@@ -13,6 +13,11 @@ What the application must offer. Calculation rules are in the [design document](
 - Saved views (filters, period and options).
 - Export any chart as PNG and the data table as CSV.
 
+## Several boards
+- One data set per board, each with its own history, workflow stages, item types and saved views.
+- Period, filters, visible stages, target WIP and hidden dashboard blocks are remembered for each board.
+- Every board has its own address, so it can be bookmarked, and two tabs can show two boards.
+
 ## Screens
 - Menu grouped by question: work in progress, time, delivery and forecast; it folds away on a phone.
 - Light, dark or automatic theme, remembered in the browser.

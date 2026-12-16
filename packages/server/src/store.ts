@@ -36,6 +36,8 @@ export interface Store {
   getItems(dataSetId: string): RawItem[];
   getMeta(dataSetId: string): Meta;
   replaceItems(dataSetId: string, items: RawItem[], meta: Meta, syncedAt: string): void;
+  getSettings(dataSetId: string): unknown;
+  saveSettings(dataSetId: string, settings: unknown): void;
   listViews(dataSetId: string): SavedView[];
   saveView(dataSetId: string, view: SavedView): void;
   deleteView(dataSetId: string, viewId: string): void;
@@ -51,6 +53,7 @@ export function openStore(dir: string): Store {
     CREATE TABLE IF NOT EXISTS datasets (id TEXT PRIMARY KEY, json TEXT NOT NULL, meta TEXT);
     CREATE TABLE IF NOT EXISTS items (dataset_id TEXT NOT NULL, key TEXT NOT NULL, json TEXT NOT NULL, PRIMARY KEY (dataset_id, key));
     CREATE TABLE IF NOT EXISTS views (dataset_id TEXT NOT NULL, id TEXT NOT NULL, json TEXT NOT NULL, PRIMARY KEY (dataset_id, id));
+    CREATE TABLE IF NOT EXISTS settings (dataset_id TEXT PRIMARY KEY, json TEXT NOT NULL);
   `);
 
   const all = <T>(sql: string, ...args: string[]) =>
@@ -81,7 +84,7 @@ export function openStore(dir: string): Store {
     setConnection: (connection) =>
       run('INSERT INTO connection (id, json) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json', JSON.stringify(connection)),
     deleteAll: () => {
-      transaction(() => db.exec('DELETE FROM connection; DELETE FROM datasets; DELETE FROM items; DELETE FROM views;'));
+      transaction(() => db.exec('DELETE FROM connection; DELETE FROM datasets; DELETE FROM items; DELETE FROM views; DELETE FROM settings;'));
       db.exec('VACUUM');
     },
     listDataSets: () => all<DataSet>('SELECT json FROM datasets ORDER BY rowid'),
@@ -92,6 +95,7 @@ export function openStore(dir: string): Store {
         run('DELETE FROM datasets WHERE id = ?', id);
         run('DELETE FROM items WHERE dataset_id = ?', id);
         run('DELETE FROM views WHERE dataset_id = ?', id);
+        run('DELETE FROM settings WHERE dataset_id = ?', id);
       }),
     getItems: (id) => all<RawItem>('SELECT json FROM items WHERE dataset_id = ?', id),
     getMeta: (id) => {
@@ -108,6 +112,9 @@ export function openStore(dir: string): Store {
         saveDataSet({ ...dataSet, lastSync: syncedAt });
         run('UPDATE datasets SET meta = ? WHERE id = ?', JSON.stringify(meta), id);
       }),
+    getSettings: (id) => one<unknown>('SELECT json FROM settings WHERE dataset_id = ?', id),
+    saveSettings: (id, settings) =>
+      run('INSERT INTO settings (dataset_id, json) VALUES (?, ?) ON CONFLICT(dataset_id) DO UPDATE SET json = excluded.json', id, JSON.stringify(settings)),
     listViews: (id) => all<SavedView>('SELECT json FROM views WHERE dataset_id = ? ORDER BY rowid', id),
     saveView: (id, view) =>
       run(

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, type SavedView } from '../api.ts';
+import { parseHash } from '../route.ts';
 import { defaultControls, useApp, type Controls, type Options } from '../state.tsx';
 import { Popover } from './Popover.tsx';
 
@@ -13,7 +14,7 @@ const prefix = (page: string) => `${page.replace(/^#\/?/, '') || 'dashboard'}.`;
 const without = (options: Options, page: string) => Object.fromEntries(Object.entries(options).filter(([key]) => !key.startsWith(prefix(page))));
 
 export function SavedViews() {
-  const { dataSet, controls, setControls, options, setOptions } = useApp();
+  const { dataSet, controls, setControls, options, setOptions, link } = useApp();
   const [views, setViews] = useState<SavedView[]>([]);
   const [name, setName] = useState('');
   const [error, setError] = useState('');
@@ -40,7 +41,7 @@ export function SavedViews() {
               setControls({ ...defaultControls, ...state.controls });
               // The saved chart goes back to exactly what was saved; other charts are left alone.
               setOptions((current) => ({ ...without(current, state.page), ...state.options }));
-              location.hash = state.page;
+              location.hash = link(parseHash(state.page).page);
             }}
           >
             {view.name}
@@ -55,7 +56,8 @@ export function SavedViews() {
         className="row"
         onSubmit={(e) => {
           e.preventDefault();
-          const page = location.hash;
+          // Stored without the board: a view already belongs to one.
+          const page = `#/${parseHash(location.hash).page}`;
           const own = Object.fromEntries(Object.entries(options).filter(([key]) => key.startsWith(prefix(page))));
           const view = { id: crypto.randomUUID(), name: name.trim(), state: { controls, page, options: own } satisfies State };
           if (view.name) void run(api.saveView(id, view)).then(() => setName(''));

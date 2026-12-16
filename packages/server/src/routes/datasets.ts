@@ -100,6 +100,19 @@ export function dataSetRoutes(app: FastifyInstance, deps: Deps) {
     return { ...(syncs.get(id) ?? idle), lastSync };
   });
 
+  // How each board is being looked at: period, filters, target WIP and so on.
+  app.get<ById>('/api/datasets/:id/settings', async (request) => store.getSettings(find(request.params.id).id) ?? {});
+
+  app.put<{ Params: { id: string }; Body: unknown }>('/api/datasets/:id/settings', async (request) => {
+    const { id } = find(request.params.id);
+    const settings = request.body;
+    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
+      throw Object.assign(new Error('Settings must be an object.'), { statusCode: 400 });
+    }
+    store.saveSettings(id, settings);
+    return { ok: true };
+  });
+
   app.get<ById>('/api/datasets/:id/views', async (request) => store.listViews(find(request.params.id).id));
 
   app.post<{ Params: { id: string }; Body: { id?: string; name?: string; state?: unknown } }>('/api/datasets/:id/views', async (request) => {

@@ -1,5 +1,5 @@
 import { toDay } from '@agile/core';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { Icon, Logo } from './components/Icon.tsx';
 import { ItemsDialog } from './components/ItemsDialog.tsx';
 import { longDay } from './format.ts';
@@ -12,17 +12,9 @@ import { setThemeChoice, useThemeChoice, type ThemeChoice } from './theme.ts';
 import { META } from './views/meta.ts';
 import { GROUPS, VIEWS } from './views/registry.ts';
 
-const useHash = () =>
-  useSyncExternalStore(
-    (notify) => {
-      addEventListener('hashchange', notify);
-      return () => removeEventListener('hashchange', notify);
-    },
-    () => location.hash,
-  );
-
 function Sidebar({ page, open }: { page: string; open: boolean }) {
-  const link = (id: string) => ({ href: `#/${id}`, 'aria-current': page === id ? ('page' as const) : undefined });
+  const { link: address } = useApp();
+  const link = (id: string) => ({ href: address(id), 'aria-current': page === id ? ('page' as const) : undefined });
   return (
     <nav aria-label="Charts" id="menu" className={open ? 'open' : ''}>
       <a className="brand" href="#/">
@@ -145,8 +137,7 @@ const Loading = () => (
 );
 
 function Layout() {
-  const { ready, error } = useApp();
-  const page = useHash().replace(/^#\/?/, '') || 'dashboard';
+  const { ready, error, page } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => setMenuOpen(false), [page]);
   useEffect(() => {

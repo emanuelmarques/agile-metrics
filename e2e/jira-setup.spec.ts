@@ -44,6 +44,7 @@ async function pretendJira(page: Page, existing = false) {
     if (path === '/api/datasets/d1' && request.method() === 'PUT') return json((dataSet = { ...dataSet, ...request.postDataJSON() }));
     if (path === '/api/datasets/d1/items') return json(dataSet?.lastSync ? { items, statuses, boardColumns: null } : { items: [], statuses: [], boardColumns: null });
     if (path === '/api/datasets/d1/views') return json([]);
+    if (path === '/api/datasets/d1/settings') return json({});
     if (path === '/api/datasets/d1/sync') {
       const running = request.method() === 'POST';
       if (!running) dataSet = { ...dataSet, lastSync: at(0) };

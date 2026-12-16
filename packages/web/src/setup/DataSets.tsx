@@ -127,7 +127,7 @@ export function NewDataSet({ onCreated }: { onCreated: (dataSet: DataSet) => voi
 }
 
 function Editor({ dataSet }: { dataSet: DataSet }) {
-  const { data, reload, syncNow, connection } = useApp();
+  const { data, reload, syncNow, connection, link } = useApp();
   const [name, setName] = useState(dataSet.name);
   const [history, setHistory] = useState(dataSet.history);
   const [custom, setCustom] = useState(dataSet.customFields);
@@ -200,7 +200,7 @@ function Editor({ dataSet }: { dataSet: DataSet }) {
         ))}
       </fieldset>
       <div className="row">
-        <a className="button" href="#/settings/stages"><Icon name="stages" />Edit workflow stages</a>
+        <a className="button" href={link('settings/stages')}><Icon name="stages" />Edit workflow stages</a>
         <button
           type="button"
           className="button danger"

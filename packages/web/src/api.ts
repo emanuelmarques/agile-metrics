@@ -28,17 +28,24 @@ export interface Named {
   name: string;
 }
 
+/** What is remembered about one board. Missing parts take their defaults. */
+export interface SavedSettings {
+  controls?: Record<string, unknown>;
+  dashboardHidden?: string[];
+}
+
 export interface SavedView {
   id: string;
   name: string;
   state: unknown;
 }
 
-async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
+async function call<T>(method: string, url: string, body?: unknown, keepalive = false): Promise<T> {
   let response: Response;
   try {
     response = await fetch(url, {
       method,
+      keepalive,
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
@@ -65,6 +72,9 @@ export const api = {
   startSync: (id: string) => call<SyncState>('POST', `/api/datasets/${id}/sync`),
   syncState: (id: string) => call<SyncState>('GET', `/api/datasets/${id}/sync`),
   items: (id: string) => call<DataSetData>('GET', `/api/datasets/${id}/items`),
+  settings: (id: string) => call<SavedSettings>('GET', `/api/datasets/${id}/settings`),
+  // "keepalive" lets the request finish even when the page is being closed.
+  saveSettings: (id: string, settings: SavedSettings) => call('PUT', `/api/datasets/${id}/settings`, settings, true),
   views: (id: string) => call<SavedView[]>('GET', `/api/datasets/${id}/views`),
   saveView: (id: string, view: SavedView) => call<SavedView>('POST', `/api/datasets/${id}/views`, view),
   deleteView: (id: string, viewId: string) => call('DELETE', `/api/datasets/${id}/views/${encodeURIComponent(viewId)}`),

@@ -1,5 +1,5 @@
 import { attention, cycleTimes, howMany, pace, percentileAtMost, stageLoad, throughputSamples, wipByDay } from '@agile/core';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Chart } from '../components/Chart.tsx';
 import { Icon, type IconName } from '../components/Icon.tsx';
 import { ViewFrame } from '../components/ViewFrame.tsx';
@@ -29,12 +29,7 @@ const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? on
 
 export function Dashboard() {
   const { items, range, mapping } = useViewData();
-  const { openItems, controls, today, historyFrom } = useApp();
-  const [hidden, setHidden] = useState<string[]>(() => JSON.parse(localStorage.getItem('dashboardHidden') ?? '[]'));
-  const hide = (next: string[]) => {
-    setHidden(next);
-    localStorage.setItem('dashboardHidden', JSON.stringify(next));
-  };
+  const { openItems, controls, today, historyFrom, dashboardHidden: hidden, setDashboardHidden: hide, link: address } = useApp();
 
   const finished = cycleTimes(items, range, true).map((p) => p.days);
   const p85 = percentileAtMost(finished, 85);
@@ -82,7 +77,7 @@ export function Dashboard() {
             {title}
           </h2>
           <span className="row">
-            <a className="button quiet" href={`#/${link}`}>
+            <a className="button quiet" href={address(link)}>
               Open chart
               <Icon name="open" />
             </a>
