@@ -120,4 +120,15 @@ describe.skipIf(process.platform !== 'win32')('DPAPI', () => {
     expect(sealed).not.toContain('123');
     expect(await box.open(sealed)).toBe('tökén-ção-123');
   });
+
+  it('works when PowerShell is not on the PATH', { timeout: 20_000 }, async () => {
+    const path = process.env.PATH;
+    process.env.PATH = '';
+    try {
+      const box = dpapiSecretBox();
+      expect(await box.open(await box.seal('abc'))).toBe('abc');
+    } finally {
+      process.env.PATH = path;
+    }
+  });
 });

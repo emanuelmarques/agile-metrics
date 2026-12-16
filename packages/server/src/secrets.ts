@@ -1,18 +1,22 @@
 import { spawn } from 'node:child_process';
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import { join } from 'node:path';
 
 export interface SecretBox {
   seal(plain: string): Promise<string>;
   open(sealed: string): Promise<string>;
 }
 
+// The full path, so that it is found whatever the PATH holds and nothing else of that name runs instead.
+const POWERSHELL = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32/WindowsPowerShell/v1.0/powershell.exe');
+
 // Secrets travel on stdin, never on the command line, where other processes could read them.
 function powershell(script: string, input: string): Promise<string> {
   return new Promise((resolve, reject) => {
-    const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true });
+    const child = spawn(POWERSHELL, ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true });
     let out = '';
     child.stdout.on('data', (chunk) => (out += chunk));
-    child.on('error', reject);
+    child.on('error', () => reject(new Error(`Windows PowerShell could not be started (${POWERSHELL}), so the token cannot be protected.`)));
     child.on('close', (code) => {
       if (code === 0) resolve(out.trim());
       else reject(new Error('Windows could not protect or read the stored token. Enter it again.'));
