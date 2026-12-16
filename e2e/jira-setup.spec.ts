@@ -34,7 +34,11 @@ async function pretendJira(page: Page, existing = false) {
     const path = new URL(request.url()).pathname;
     const json = (body: unknown) => route.fulfill({ json: body });
     if (path === '/api/connection') return json({ configured: true, siteUrl: 'https://team.atlassian.net', email: 'a@b.c', tokenLast4: 'abcd', expiresOn: null });
-    if (path === '/api/jira/boards') return json([{ id: 1, name: 'Team board' }]);
+    if (path === '/api/jira/boards') {
+      const q = new URL(request.url()).searchParams.get('q') ?? '';
+      const boards = [{ id: 1, name: 'Team board' }, { id: 2, name: 'Payments board' }];
+      return json(boards.filter((b) => b.name.toLowerCase().includes(q.toLowerCase())));
+    }
     if (path === '/api/jira/fields') return json([]);
     if (path === '/api/datasets' && request.method() === 'GET') return json(dataSet ? [dataSet] : []);
     if (path === '/api/datasets') {
@@ -89,4 +93,44 @@ test('with nothing finished yet, every page says so instead of showing broken nu
     await expect(page.locator('main'), id).not.toContainText(/NaN|Infinity|undefined/);
   }
   expect(errors).toEqual([]);
+});
+
+/** The sources sent when a data set is created. */
+function createdSources(page: Page) {
+  const sources: unknown[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/datasets') sources.push(request.postDataJSON().source);
+  });
+  return sources;
+}
+
+test('a board that was only searched for is not taken as chosen', async ({ page }) => {
+  await pretendJira(page);
+  const sources = createdSources(page);
+  await page.goto('/');
+  await page.getByRole('searchbox', { name: 'Search boards' }).fill('payments');
+  const list = page.getByRole('listbox', { name: 'boards' });
+  await expect(list.locator('option')).toHaveText(['Payments board']);
+  expect(await list.evaluate((el: HTMLSelectElement) => el.selectedIndex)).toBe(-1);
+  await page.getByLabel('Name').fill('Payments');
+  await page.getByRole('button', { name: 'Create and sync' }).click();
+  await page.waitForTimeout(300);
+  expect(sources).toEqual([]);
+
+  await list.locator('option').click();
+  await page.getByRole('button', { name: 'Create and sync' }).click();
+  await expect.poll(() => sources).toEqual([{ kind: 'board', boardId: 2, useSubFilter: true }]);
+});
+
+test('a chosen board that a new search hides has to be chosen again', async ({ page }) => {
+  await pretendJira(page);
+  const sources = createdSources(page);
+  await page.goto('/');
+  const list = page.getByRole('listbox', { name: 'boards' });
+  await list.selectOption('1');
+  await page.getByRole('searchbox', { name: 'Search boards' }).fill('payments');
+  await expect(list.locator('option')).toHaveText(['Payments board']);
+  await page.getByRole('button', { name: 'Create and sync' }).click();
+  await page.waitForTimeout(300);
+  expect(sources).toEqual([]);
 });

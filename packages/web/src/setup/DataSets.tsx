@@ -1,6 +1,6 @@
 import { Icon } from '../components/Icon.tsx';
 import { dayToIso, type DataSet, type History, type Source } from '@agile/core';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { api, type Named } from '../api.ts';
 import { useApp } from '../state.tsx';
 
@@ -10,6 +10,12 @@ function Lookup({ kind, value, onChange }: { kind: 'boards' | 'projects' | 'filt
   const [search, setSearch] = useState('');
   const [options, setOptions] = useState<Named[]>([]);
   const [error, setError] = useState('');
+  const list = useRef<HTMLSelectElement>(null);
+  // With nothing chosen, React highlights the first option. It looks chosen, is not, and clicking it
+  // changes nothing. So the list is made to show exactly what was chosen.
+  useLayoutEffect(() => {
+    list.current!.selectedIndex = options.findIndex((o) => String(o.id) === value);
+  });
   useEffect(() => {
     const timer = setTimeout(() => api.lookup(kind, search).then((list) => (setOptions(list), setError('')), (e: Error) => setError(e.message)), 300);
     return () => clearTimeout(timer);
@@ -18,6 +24,7 @@ function Lookup({ kind, value, onChange }: { kind: 'boards' | 'projects' | 'filt
     <>
       <input type="search" placeholder={`Search ${kind}`} aria-label={`Search ${kind}`} value={search} onChange={(e) => setSearch(e.target.value)} />
       <select
+        ref={list}
         size={8}
         required
         aria-label={kind}

@@ -98,6 +98,16 @@ describe('Jira client errors', () => {
   });
 });
 
+describe('creating a data set from a board', () => {
+  it('refuses a board number that no board has', async () => {
+    const s = await setup(fakeJira());
+    const source = { kind: 'board', boardId: 0, useSubFilter: true };
+    const created = await s.request('POST', '/api/datasets', { name: 'Team', source, history: { kind: 'all' } });
+    expect(created.statusCode).toBe(400);
+    expect(created.json().message).toBe('Choose a board, filter, project or JQL query.');
+  });
+});
+
 describe('buildJql', () => {
   const today = toDay('2026-12-16');
   it('has no date clause for all history and drops ORDER BY', () => {

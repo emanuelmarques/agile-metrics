@@ -16,7 +16,7 @@ interface SyncState {
 const idle: SyncState = { running: false, done: 0, total: 0, phase: '', error: null };
 
 function sourceProblem(source: Source | undefined): string | null {
-  if (source?.kind === 'board' && Number.isInteger(source.boardId)) return null;
+  if (source?.kind === 'board' && Number.isInteger(source.boardId) && source.boardId > 0) return null;
   if (source?.kind === 'filter' && /^\d+$/.test(source.filterId)) return null;
   if (source?.kind === 'jql' && source.jql?.trim()) return null;
   if (source?.kind === 'project' && source.projectKey?.trim()) return null;
