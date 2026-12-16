@@ -28,7 +28,7 @@ test.beforeEach(async ({ request }) => {
 });
 
 const controls = (page: Page) => page.getByLabel('Controls for all charts');
-const boardPicker = (page: Page) => page.getByLabel('Data set');
+const boardPicker = (page: Page) => page.getByRole('combobox', { name: 'Board', exact: true });
 const saved = (page: Page) => page.waitForResponse((r) => r.url().endsWith('/settings') && r.request().method() === 'PUT');
 
 test('each board keeps its own period and target WIP, also after a reload', async ({ page }) => {
@@ -129,4 +129,11 @@ test('a move made while the page is still settling is not undone', async ({ page
   await page.goto('/#/throughput');
   await expect(page).toHaveURL(/#\/b\/[^/]+\/aging-wip$/);
   await expect(page.getByRole('heading', { level: 1, name: META['aging-wip'].title })).toBeVisible();
+});
+
+test('the board is chosen in a dropdown at the top that says what it is', async ({ page }) => {
+  await page.goto('/#/b/demo/wip');
+  const top = page.locator('.topbar');
+  await expect(top.getByText('Board', { exact: true })).toBeVisible();
+  await expect(boardPicker(page).locator('option')).toHaveText(['Sample data', 'Second team']);
 });

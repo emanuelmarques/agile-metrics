@@ -64,7 +64,7 @@ function TopBar({ menuOpen, onMenu }: { menuOpen: boolean; onMenu: () => void })
       {dataSet && (
         <label className="scope">
           <Icon name="datasets" />
-          <span className="visually-hidden">Data set</span>
+          <span>Board</span>
           <select value={dataSet.id} onChange={(e) => select(e.target.value)}>
             {dataSets.map((d) => (
               <option key={d.id} value={d.id}>{d.name}</option>
