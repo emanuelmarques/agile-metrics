@@ -100,6 +100,22 @@ export function dataSetRoutes(app: FastifyInstance, deps: Deps) {
     return { ...(syncs.get(id) ?? idle), lastSync };
   });
 
+  app.get<ById>('/api/datasets/:id/views', async (request) => store.listViews(find(request.params.id).id));
+
+  app.post<{ Params: { id: string }; Body: { id?: string; name?: string; state?: unknown } }>('/api/datasets/:id/views', async (request) => {
+    const { id } = find(request.params.id);
+    const name = String(request.body?.name ?? '').trim().slice(0, 80);
+    if (!name || !request.body?.id) throw Object.assign(new Error('Give the view a name.'), { statusCode: 400 });
+    const view = { id: String(request.body.id), name, state: request.body.state ?? {} };
+    store.saveView(id, view);
+    return view;
+  });
+
+  app.delete<{ Params: { id: string; viewId: string } }>('/api/datasets/:id/views/:viewId', async (request) => {
+    store.deleteView(request.params.id, request.params.viewId);
+    return { ok: true };
+  });
+
   app.get<ById>('/api/datasets/:id/items', async (request) => {
     const { id } = find(request.params.id);
     const { statuses, boardColumns } = store.getMeta(id);

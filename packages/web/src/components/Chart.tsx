@@ -1,0 +1,74 @@
+import * as echarts from 'echarts';
+import { useEffect, useRef } from 'react';
+import { useTheme, type Theme } from '../theme.ts';
+
+interface Props {
+  option: (theme: Theme) => echarts.EChartsCoreOption;
+  name: string;
+  height?: number;
+  onItemClick?: (params: any) => void;
+  /** Range chosen with the slider or by scrolling, in axis values. */
+  onZoom?: (range: [number, number]) => void;
+}
+
+export function Chart({ option, name, height = 420, onItemClick, onZoom }: Props) {
+  const host = useRef<HTMLDivElement>(null);
+  const chart = useRef<echarts.ECharts | null>(null);
+  const handlers = useRef({ onItemClick, onZoom });
+  handlers.current = { onItemClick, onZoom };
+  const theme = useTheme();
+
+  useEffect(() => {
+    const instance = echarts.init(host.current!);
+    chart.current = instance;
+    instance.on('click', (params) => handlers.current.onItemClick?.(params));
+    instance.on('datazoom', () => {
+      const zoom = (instance.getOption() as any).dataZoom?.[0];
+      if (zoom?.startValue !== undefined) handlers.current.onZoom?.([Math.round(zoom.startValue), Math.round(zoom.endValue)]);
+    });
+    const resize = new ResizeObserver(() => instance.resize());
+    resize.observe(host.current!);
+    return () => {
+      resize.disconnect();
+      instance.dispose();
+      chart.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const built = option(theme) as any;
+    const axis = (a: any) => ({
+      axisLine: { lineStyle: { color: theme.grid } },
+      axisLabel: { color: theme.muted, ...a?.axisLabel },
+      nameTextStyle: { color: theme.muted },
+      splitLine: { lineStyle: { color: theme.grid }, ...a?.splitLine },
+    });
+    const styled = (a: any): any => (Array.isArray(a) ? a.map(styled) : a && { ...a, ...axis(a) });
+    chart.current?.setOption(
+      {
+        color: theme.series,
+        animation: false,
+        textStyle: { color: theme.text, fontFamily: 'system-ui, sans-serif' },
+        toolbox: {
+          right: 8,
+          feature: { saveAsImage: { name, title: 'Save as PNG', backgroundColor: theme.surface, pixelRatio: 2 } },
+          iconStyle: { borderColor: theme.muted },
+        },
+        ...built,
+        xAxis: styled(built.xAxis),
+        yAxis: styled(built.yAxis),
+        legend: built.legend && { textStyle: { color: theme.text }, ...built.legend },
+        tooltip: {
+          backgroundColor: theme.surface,
+          borderColor: theme.grid,
+          textStyle: { color: theme.text },
+          confine: true,
+          ...built.tooltip,
+        },
+      },
+      true,
+    );
+  });
+
+  return <div ref={host} className="chart" style={{ height }} role="img" aria-label={name} />;
+}
