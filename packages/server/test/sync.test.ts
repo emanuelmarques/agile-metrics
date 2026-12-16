@@ -111,6 +111,14 @@ describe('sync', () => {
     expect(served.statuses.map((x: any) => x.id).sort()).toEqual(['1', '2', '3']);
   });
 
+  it('reads everything again when the connection moves to another Jira site', async () => {
+    const s = await setup(fakeJira());
+    await s.sync();
+    await s.request('PUT', '/api/connection', { siteUrl: 'https://other.atlassian.net', email: 'a@b.c', token: 'tok' });
+    await s.sync();
+    expect(s.items().map((i) => i.url)).toEqual(['https://other.atlassian.net/browse/A-1', 'https://other.atlassian.net/browse/A-2']);
+  });
+
   it('falls back to the per-issue changelog', async () => {
     const s = await setup(fakeJira({ noBulk: true }));
     await s.sync();

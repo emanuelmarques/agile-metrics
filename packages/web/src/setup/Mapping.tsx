@@ -13,15 +13,16 @@ export function MappingEditor({ dataSet, onSaved }: { dataSet: DataSet; onSaved:
   const [mapping, setMapping] = useState<Mapping | null>(null);
   const [error, setError] = useState('');
 
+  // A sync can bring new statuses, but it must not undo changes that are not saved yet.
   useEffect(() => {
     api.items(dataSet.id).then(
       (d) => {
         setData(d);
-        setMapping(dataSet.mapping ?? suggestMapping(d.statuses, d.items, d.boardColumns));
+        setMapping((current) => current ?? dataSet.mapping ?? suggestMapping(d.statuses, d.items, d.boardColumns));
       },
       (e: Error) => setError(e.message),
     );
-  }, [dataSet.id, dataSet.mapping]);
+  }, [dataSet.id, dataSet.lastSync]);
 
   if (!data || !mapping) return <p className="empty">{error || 'Loading statuses…'}</p>;
 

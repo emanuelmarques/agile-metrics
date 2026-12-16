@@ -49,6 +49,14 @@ describe('filters and periods', () => {
     expect(resolvePeriod({ kind: 'all' }, today, items)).toEqual({ from: d0 + 1, to: today });
     expect(resolvePeriod({ kind: 'all' }, today, [])).toEqual({ from: today, to: today });
   });
+
+  // While a year is being typed, a date field reports years such as 0202.
+  it('keeps hand-picked dates within reason, so a half-typed year cannot freeze the charts', () => {
+    const today = dayOf(2026, 11, 16);
+    const period = { kind: 'fixed' as const, from: dayOf(202, 0, 1), to: dayOf(9999, 0, 1) };
+    expect(resolvePeriod(period, today, [])).toEqual({ from: dayOf(1990, 0, 1), to: today });
+    expect(resolvePeriod({ kind: 'fixed', from: today + 5, to: today + 9 }, today, [])).toEqual({ from: today, to: today });
+  });
 });
 
 describe('suggested mapping', () => {

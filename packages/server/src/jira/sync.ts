@@ -119,7 +119,7 @@ export async function syncDataSet(deps: Deps, dataSetId: string, onProgress: Pro
   ];
 
   // What the stored items were built from; if it changes, everything is read again.
-  const signature = JSON.stringify([dataSet.source, dataSet.history, dataSet.customFields.map((f) => f.id)]);
+  const signature = JSON.stringify([connection.siteUrl, dataSet.source, dataSet.history, dataSet.customFields.map((f) => f.id)]);
   const previous = store.getMeta(dataSetId);
   const stored = store.getItems(dataSetId);
   const full = !dataSet.lastSync || previous.signature !== signature;

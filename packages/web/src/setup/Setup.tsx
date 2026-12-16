@@ -47,6 +47,8 @@ export function Setup() {
           <h1>Choose what to read</h1>
           <NewDataSet
             onCreated={async (dataSet) => {
+              // Stay on the guided path: without this, the new data set would take over the page.
+              location.hash = '#/setup';
               await reload(dataSet.id);
               select(dataSet.id);
               setCreatedId(dataSet.id);

@@ -28,8 +28,12 @@ export type Period =
 export function resolvePeriod(period: Period, today: Day, items: Item[]): { from: Day; to: Day } {
   const { year, month } = dayParts(today);
   switch (period.kind) {
-    case 'fixed':
-      return { from: period.from, to: Math.max(period.from, period.to) };
+    case 'fixed': {
+      // A date field reports years such as 0202 while one is being typed; counting day by day from
+      // there would freeze the page.
+      const from = Math.min(Math.max(period.from, dayOf(1990, 0, 1)), today);
+      return { from, to: Math.min(Math.max(period.to, from), today) };
+    }
     case 'last30':
       return { from: today - 29, to: today };
     case 'last90':
