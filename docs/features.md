@@ -13,12 +13,18 @@ What the application must offer. Calculation rules are in the [design document](
 - Saved views (filters, period and options).
 - Export any chart as PNG and the data table as CSV.
 
+## Screens
+- Menu grouped by question: work in progress, time, delivery and forecast; it folds away on a phone.
+- Light, dark or automatic theme, remembered in the browser.
+- When filters leave nothing to show, one button clears them.
+
 ## Views
 
 ### Dashboard
 - Cycle time percentiles of finished items.
 - Forecast of items for the next 30 days at four confidence levels.
-- WIP today against the target.
+- A one-line summary of what needs attention.
+- WIP today against the target, with the count and oldest age in each stage; a stage opens its items.
 - Pace: monthly started against finished, cumulative.
 - Work item age: daily total age, average age and WIP.
 - "Needs attention" list: items past the 85th percentile, stalled or blocked.

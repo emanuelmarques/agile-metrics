@@ -42,7 +42,7 @@ export function FilterPicker({ label, value, onChange }: { label: string; value:
   const [open, setOpen] = useState('type');
   const count = Object.values(value).filter((v) => v.length).length;
   return (
-    <Popover label={count ? `${label} (${count})` : label} active={count > 0}>
+    <Popover label={count ? `${label} (${count})` : label} active={count > 0} icon="filter">
       <div className="filter-fields">
         {fields.map((f) => (
           <button key={f.id} type="button" className={open === f.id ? 'chip selected' : 'chip'} onClick={() => setOpen(f.id)}>
@@ -62,7 +62,7 @@ export function FilterPicker({ label, value, onChange }: { label: string; value:
 export function StagePicker({ label, stages, hidden, onChange }: { label: string; stages: Stage[]; hidden: string[]; onChange: (hidden: string[]) => void }) {
   const count = stages.filter((s) => hidden.includes(s.id)).length;
   return (
-    <Popover label={count ? `${label} (${count} hidden)` : label} active={count > 0}>
+    <Popover label={count ? `${label} (${count} hidden)` : label} active={count > 0} icon="stages">
       <div className="checklist">
         {stages.map((stage) => {
           const checked = !hidden.includes(stage.id);

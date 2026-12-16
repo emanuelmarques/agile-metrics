@@ -44,7 +44,7 @@ export function ControlsBar() {
         hidden={controls.hiddenStages}
         onChange={(hiddenStages) => setControls({ hiddenStages })}
       />
-      <Popover label="Target WIP" active={idealWip.min !== undefined || idealWip.max !== undefined}>
+      <Popover label="Target WIP" icon="target" active={idealWip.min !== undefined || idealWip.max !== undefined}>
         <label className="row">
           Minimum
           <input type="number" min="0" value={idealWip.min ?? ''} onChange={(e) => setControls({ idealWip: { ...idealWip, min: bound(e.target.value) } })} />

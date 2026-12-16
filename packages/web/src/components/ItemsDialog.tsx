@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { longDay, safeUrl } from '../format.ts';
 import { useApp } from '../state.tsx';
+import { Icon } from './Icon.tsx';
 
 export function ItemsDialog() {
   const { dialog, closeDialog, today } = useApp();
@@ -17,7 +18,9 @@ export function ItemsDialog() {
         <>
           <header>
             <h2 id="items-title">{dialog.title}</h2>
-            <button type="button" className="button" onClick={closeDialog}>Close</button>
+            <button type="button" className="button icon-only" aria-label="Close" onClick={closeDialog}>
+              <Icon name="close" />
+            </button>
           </header>
           <div className="table-scroll">
             <table>

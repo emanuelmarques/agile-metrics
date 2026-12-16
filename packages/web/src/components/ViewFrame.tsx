@@ -1,7 +1,9 @@
 import type { Filter, Stage } from '@agile/core';
-import type { ReactNode } from 'react';
-import { useApp } from '../state.tsx';
+import { useContext, type ReactNode } from 'react';
+import { useApp, ViewName } from '../state.tsx';
+import { ControlsBar } from './ControlsBar.tsx';
 import { FilterPicker, StagePicker } from './Filters.tsx';
+import { Icon } from './Icon.tsx';
 
 export interface LocalControls {
   filter: Filter;
@@ -18,23 +20,42 @@ interface Props {
   /** Options that belong to this chart only. */
   options?: ReactNode;
   insights?: string[];
+  /** A sentence under the title with what matters most right now. */
+  finding?: ReactNode;
+  /** The finding is good news. */
+  calm?: boolean;
   /** When set, shown instead of the chart. */
   empty?: string | null;
   children: ReactNode;
 }
 
-export function ViewFrame({ title, subtitle, help, local, options, insights, empty, children }: Props) {
-  const { dataSet, controls } = useApp();
+const filtering = (filter: Filter) => Object.values(filter).some((values) => values.length);
+
+export function ViewFrame({ title, subtitle, help, local, options, insights, finding, calm, empty, children }: Props) {
+  const { dataSet, controls, setControls } = useApp();
+  const view = useContext(ViewName);
+  const filtered = filtering(controls.filter) || (local !== undefined && filtering(local.filter));
+  const clear = () => {
+    setControls({ filter: {} });
+    local?.setFilter({});
+  };
   return (
     <section className="view">
-      <header>
-        <h1>{title}</h1>
-        <p className="subtitle">{subtitle}</p>
+      <header className="title">
+        <div>
+          <h1>{title}</h1>
+          <p className="subtitle">{subtitle}</p>
+        </div>
+        <details className="help">
+          <summary>
+            <Icon name="info" />
+            How to read this
+          </summary>
+          {help}
+        </details>
       </header>
-      <details className="help">
-        <summary>How to read this</summary>
-        {help}
-      </details>
+      {finding && !empty && <p className={calm ? 'finding calm' : 'finding'} data-testid="finding">{finding}</p>}
+      {view !== 'data' && <ControlsBar />}
       {(local || options) && (
         <div className="controls local" aria-label="Controls for this chart">
           {local && (
@@ -58,7 +79,19 @@ export function ViewFrame({ title, subtitle, help, local, options, insights, emp
           ))}
         </ul>
       )}
-      {empty ? <p className="empty">{empty}</p> : children}
+      {empty ? (
+        <div className="empty-state">
+          <Icon name="search" size={28} />
+          <p className="empty">{empty}</p>
+          {filtered && (
+            <button type="button" className="button" onClick={clear}>
+              Clear filters
+            </button>
+          )}
+        </div>
+      ) : (
+        children
+      )}
     </section>
   );
 }

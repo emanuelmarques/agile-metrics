@@ -1,7 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { Icon, type IconName } from './Icon.tsx';
 
 /** A button that opens a small panel; it closes on Escape or a click outside. */
-export function Popover({ label, active, children }: { label: string; active?: boolean; children: ReactNode }) {
+export function Popover({ label, icon, active, children }: { label: string; icon: IconName; active?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const close = (event: Event) => {
@@ -18,7 +19,10 @@ export function Popover({ label, active, children }: { label: string; active?: b
   }, []);
   return (
     <details ref={ref} className="popover">
-      <summary className={active ? 'button active' : 'button'}>{label}</summary>
+      <summary className={active ? 'button active' : 'button'}>
+        <Icon name={icon} />
+        {label}
+      </summary>
       <div className="popover-panel">{children}</div>
     </details>
   );

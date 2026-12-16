@@ -1,5 +1,6 @@
 import { dayOf, dayParts, type Day } from './days.ts';
 import { stageOn, type Item } from './derive.ts';
+import type { Stage } from './types.ts';
 import { average, percentileAtMost } from './percentiles.ts';
 
 export interface Range {
@@ -160,3 +161,13 @@ export function cfdSummary(items: Item[], stageCount: number, from: Day, to: Day
   };
 }
 
+
+/** What sits in each active stage on a day, oldest first. Every active stage is listed, empty or not. */
+export function stageLoad(items: Item[], stages: Stage[], asOf: Day): { stage: Stage; items: Item[]; oldest: number | null }[] {
+  const points = agingWip(items, asOf).sort((a, b) => b.age - a.age);
+  return stages.flatMap((stage, index) => {
+    if (stage.kind !== 'active') return [];
+    const here = points.filter((p) => p.stage === index);
+    return [{ stage, items: here.map((p) => p.item), oldest: here[0]?.age ?? null }];
+  });
+}

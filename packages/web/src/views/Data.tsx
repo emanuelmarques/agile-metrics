@@ -1,6 +1,7 @@
 import { blockedInCycle, cycleTime, daysPerStage, toDay, type Day, type Item, type RawItem } from '@agile/core';
 import { useMemo, useState } from 'react';
 import { useLocalControls } from '../components/useLocalControls.ts';
+import { Icon } from '../components/Icon.tsx';
 import { ViewFrame } from '../components/ViewFrame.tsx';
 import { download, toCsv, type Cell } from '../csv.ts';
 import { formatDay, safeUrl, type DateFormat } from '../format.ts';
@@ -161,7 +162,10 @@ export function Data() {
               <option value="mdy">12/31/2026</option>
             </select>
           </label>
-          <button type="button" className="button" onClick={exportCsv}>Export CSV</button>
+          <button type="button" className="button" onClick={exportCsv}>
+            <Icon name="download" />
+            Export CSV
+          </button>
         </>
       }
       empty={rows.length ? null : 'No items match this selection.'}
@@ -170,7 +174,7 @@ export function Data() {
         {sorted.length} rows{sorted.length > 1000 && ', showing the first 1000 (the export has all of them)'}
       </p>
       <div className="table-scroll tall">
-        <table>
+        <table className="data">
           <thead>
             <tr>
               {columns.map((c, i) => (
@@ -187,7 +191,7 @@ export function Data() {
             {sorted.slice(0, 1000).map((row) => (
               <tr key={row.raw.key} className={highlight === row.raw.key ? 'highlight' : ''} onClick={() => setHighlight(row.raw.key)}>
                 {columns.map((c) => (
-                  <td key={c.name}>
+                  <td key={c.name} className={typeof c.value(row) === 'number' && !c.date ? 'number' : undefined}>
                     {c.name === 'Key' && safeUrl(row.raw.url) ? (
                       <a href={row.raw.url} target="_blank" rel="noreferrer">{row.raw.key}</a>
                     ) : (

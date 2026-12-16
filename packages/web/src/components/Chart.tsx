@@ -48,9 +48,11 @@ export function Chart({ option, name, height = 420, onItemClick, onZoom }: Props
       {
         color: theme.series,
         animation: false,
-        textStyle: { color: theme.text, fontFamily: 'system-ui, sans-serif' },
+        textStyle: { color: theme.text, fontFamily: getComputedStyle(document.body).fontFamily },
         toolbox: {
           right: 8,
+          top: 0,
+          itemSize: 14,
           feature: { saveAsImage: { name, title: 'Save as PNG', backgroundColor: theme.surface, pixelRatio: 2 } },
           iconStyle: { borderColor: theme.muted },
         },
@@ -65,6 +67,7 @@ export function Chart({ option, name, height = 420, onItemClick, onZoom }: Props
           borderColor: theme.grid,
           textStyle: { color: theme.text },
           confine: true,
+          extraCssText: 'border-radius:8px;box-shadow:0 8px 24px rgb(0 0 0 / .16)',
           ...built.tooltip,
         },
       },

@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon.tsx';
 import { mappingProblem, suggestMapping, type DataSet, type JiraStatus, type Mapping, type Stage, type StageKind } from '@agile/core';
 import { useEffect, useState, type DragEvent } from 'react';
 import { api, type DataSetData } from '../api.ts';
@@ -112,17 +113,17 @@ export function MappingEditor({ dataSet, onSaved }: { dataSet: DataSet; onSaved:
             )}
             <ul>{stage.statusIds.flatMap((id) => byId.get(id) ?? []).map((s) => chip(s, stage.id))}</ul>
             <div className="row">
-              <button type="button" className="link" disabled={index === 0} onClick={() => shift(index, -1)} aria-label={`Move ${stage.name} left`}>←</button>
-              <button type="button" className="link" disabled={index === mapping.stages.length - 1} onClick={() => shift(index, 1)} aria-label={`Move ${stage.name} right`}>→</button>
+              <button type="button" className="link" disabled={index === 0} onClick={() => shift(index, -1)} aria-label={`Move ${stage.name} left`}><Icon name="left" /></button>
+              <button type="button" className="link" disabled={index === mapping.stages.length - 1} onClick={() => shift(index, 1)} aria-label={`Move ${stage.name} right`}><Icon name="right" /></button>
               <span className="spacer" />
               <button type="button" className="link danger" onClick={() => setMapping({ ...mapping, stages: mapping.stages.filter((s) => s.id !== stage.id) })}>
-                Remove
+                <Icon name="trash" size={14} /> Remove
               </button>
             </div>
           </div>
         ))}
       </div>
-      <button type="button" className="button" onClick={add}>Add stage</button>
+      <button type="button" className="button" onClick={add}><Icon name="plus" />Add stage</button>
 
       <div className="buckets">
         <div className="stage" {...drop(DISCARDED)}>
@@ -149,7 +150,7 @@ export function MappingEditor({ dataSet, onSaved }: { dataSet: DataSet; onSaved:
       )}
       {problem && <p className="error">{problem}</p>}
       {error && <p className="error">{error}</p>}
-      <button type="button" className="button primary" disabled={!!problem} onClick={save}>Save stages</button>
+      <button type="button" className="button primary" disabled={!!problem} onClick={save}><Icon name="check" />Save stages</button>
     </section>
   );
 }

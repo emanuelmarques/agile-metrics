@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon.tsx';
 import { dayToIso, toDay } from '@agile/core';
 import { useState, type FormEvent } from 'react';
 import { api } from '../api.ts';
@@ -81,9 +82,9 @@ export function Connection({ onSaved }: { onSaved?: () => void }) {
           <input type="date" value={expiresOn} onChange={(e) => setExpiresOn(e.target.value)} />
         </label>
         <div className="row">
-          <button type="submit" className="button primary" disabled={busy}>{busy ? 'Testing…' : 'Test and save'}</button>
+          <button type="submit" className="button primary" disabled={busy}><Icon name="check" />{busy ? 'Testing…' : 'Test and save'}</button>
           {connection.configured && (
-            <button type="button" className="button danger" onClick={remove}>Delete connection and data</button>
+            <button type="button" className="button danger" onClick={remove}><Icon name="trash" />Delete connection and data</button>
           )}
         </div>
         {message && <p className={message.ok ? 'success' : 'error'} role="status">{message.text}</p>}

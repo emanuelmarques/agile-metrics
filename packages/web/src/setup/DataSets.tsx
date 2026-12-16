@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon.tsx';
 import { dayToIso, type DataSet, type History, type Source } from '@agile/core';
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, type Named } from '../api.ts';
@@ -120,7 +121,7 @@ export function NewDataSet({ onCreated }: { onCreated: (dataSet: DataSet) => voi
       </label>
       <HistoryField value={history} onChange={setHistory} />
       {error && <p className="error">{error}</p>}
-      <button type="submit" className="button primary">Create and sync</button>
+      <button type="submit" className="button primary"><Icon name="sync" />Create and sync</button>
     </form>
   );
 }
@@ -183,7 +184,7 @@ function Editor({ dataSet }: { dataSet: DataSet }) {
             </div>
           </fieldset>
         )}
-        <button type="submit" className="button primary">{demo ? 'Save' : 'Save and sync'}</button>
+        <button type="submit" className="button primary"><Icon name="check" />{demo ? 'Save' : 'Save and sync'}</button>
       </form>
       <fieldset>
         <legend>Item types included in the metrics</legend>
@@ -199,7 +200,7 @@ function Editor({ dataSet }: { dataSet: DataSet }) {
         ))}
       </fieldset>
       <div className="row">
-        <a className="button" href="#/settings/stages">Edit workflow stages</a>
+        <a className="button" href="#/settings/stages"><Icon name="stages" />Edit workflow stages</a>
         <button
           type="button"
           className="button danger"
@@ -210,7 +211,7 @@ function Editor({ dataSet }: { dataSet: DataSet }) {
             await reload();
           }}
         >
-          Delete data set
+          <Icon name="trash" />Delete data set
         </button>
       </div>
       {message && <p role="status" className="hint">{message}</p>}
@@ -229,7 +230,7 @@ export function DataSets() {
       {dataSet && <Editor key={dataSet.id} dataSet={dataSet} />}
       <h2>Add a data set</h2>
       {connection.configured ? (
-        <a className="button" href="#/setup">New data set from Jira</a>
+        <a className="button" href="#/setup"><Icon name="plus" />New data set from Jira</a>
       ) : (
         <p className="hint">
           <a href="#/settings/connection">Connect to Jira</a> first.

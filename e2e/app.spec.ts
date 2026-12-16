@@ -62,6 +62,8 @@ test('a saved view brings back the chart and its filters', async ({ page }) => {
   await controls.getByRole('button', { name: 'Recent delivery', exact: true }).click();
   await expect(page).toHaveURL(/#\/throughput$/);
   await expect(controls.getByLabel('Period')).toHaveValue('last30');
+  await expect(controls.getByLabel('View name')).toBeHidden();
+  await controls.getByText('Saved views').click();
   await controls.getByRole('button', { name: 'Delete Recent delivery' }).click();
 });
 
@@ -105,5 +107,7 @@ test('a saved view also brings back the options and filters of that chart', asyn
   await controls.getByRole('button', { name: 'Bugs in weeks', exact: true }).click();
   await expect(chart.getByLabel('Unit')).toHaveValue('week');
   await expect(chart.getByText('Chart filters (1)')).toBeVisible();
+  await expect(controls.getByLabel('View name')).toBeHidden();
+  await controls.getByText('Saved views').click();
   await controls.getByRole('button', { name: 'Delete Bugs in weeks' }).click();
 });

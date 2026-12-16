@@ -35,3 +35,14 @@ export const VIEWS = [
   view('when', When),
   view('data', Data),
 ];
+
+const group = (label: string | null, ids: ViewId[]) => ({ label, views: ids.map((id) => VIEWS.find((v) => v.id === id)!) });
+
+/** The menu, by the kind of question the charts answer. */
+export const GROUPS = [
+  group(null, ['dashboard']),
+  group('Work in progress', ['aging-wip', 'work-item-age', 'wip', 'cfd']),
+  group('Time', ['cycle-time-scatterplot', 'cycle-time-histogram', 'process-behaviour', 'flow-efficiency', 'heat-map']),
+  group('Delivery', ['throughput', 'throughput-histogram']),
+  group('Forecast', ['how-many', 'when']),
+];

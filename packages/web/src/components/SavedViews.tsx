@@ -28,13 +28,14 @@ export function SavedViews() {
     work.then(() => api.views(id)).then(setViews).then(() => setError(''), (e: Error) => setError(e.message));
 
   return (
-    <Popover label="Saved views">
+    <Popover label="Saved views" icon="bookmark">
       {views.map((view) => (
         <div key={view.id} className="row">
           <button
             type="button"
             className="link"
-            onClick={() => {
+            onClick={(event) => {
+              event.currentTarget.closest('details')!.open = false;
               const state = view.state as State;
               setControls({ ...defaultControls, ...state.controls });
               // The saved chart goes back to exactly what was saved; other charts are left alone.

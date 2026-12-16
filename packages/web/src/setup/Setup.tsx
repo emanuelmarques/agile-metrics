@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { api } from '../api.ts';
+import { Icon } from '../components/Icon.tsx';
 import { useApp } from '../state.tsx';
 import { Connection } from './Connection.tsx';
 import { NewDataSet } from './DataSets.tsx';
 import { MappingEditor } from './Mapping.tsx';
 
 const STEPS = ['Connect to Jira', 'Choose what to read', 'Confirm the stages', 'See the dashboard'];
+const STEP_ICONS = ['connection', 'datasets', 'stages', 'dashboard'] as const;
 
 /** The guided path from nothing to a first dashboard. */
 export function Setup() {
@@ -30,7 +32,10 @@ export function Setup() {
     <section className="view setup">
       <ol className="steps">
         {STEPS.map((label, i) => (
-          <li key={label} aria-current={i === step ? 'step' : undefined} className={i < step ? 'done' : ''}>{label}</li>
+          <li key={label} aria-current={i === step ? 'step' : undefined} className={i < step ? 'done' : ''}>
+            <b>{i < step ? <Icon name="check" size={14} /> : <Icon name={STEP_ICONS[i]} size={14} />}</b>
+            {label}
+          </li>
         ))}
       </ol>
       {step < 2 && dataSets.length === 0 && (
