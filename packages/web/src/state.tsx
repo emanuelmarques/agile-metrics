@@ -138,6 +138,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setDialog({ title, rows: rows.map((r) => ('item' in r ? r : { item: r })) });
   }, []);
 
+  // The list of items belongs to the page it was opened on, so leaving the page closes it.
+  useEffect(() => {
+    const close = () => setDialog(null);
+    addEventListener('hashchange', close);
+    return () => removeEventListener('hashchange', close);
+  }, []);
+
   return (
     <Context
       value={{

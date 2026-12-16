@@ -78,3 +78,26 @@ test('when filters leave nothing, one click clears them', async ({ page }) => {
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page.locator('.chart canvas').first()).toBeVisible();
 });
+
+test('every workflow stage fits the width of the page', async ({ page }) => {
+  await page.goto('/#/settings/stages');
+  const stages = page.locator('.stages');
+  await expect(stages.locator('.stage').first()).toBeVisible();
+  for (const width of [1440, 1100, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const cutOff = await stages.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(cutOff, `at ${width} px`).toBeLessThanOrEqual(0);
+  }
+});
+
+test('going back closes the list of items', async ({ page }) => {
+  await page.goto('/#/throughput');
+  await expect(page.getByRole('heading', { level: 1, name: META.throughput.title })).toBeVisible();
+  await page.goto('/#/dashboard');
+  const stages = page.getByRole('list', { name: 'Work in progress by stage' }).getByRole('button');
+  await stages.filter({ hasNotText: /^0/ }).first().click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1, name: META.throughput.title })).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeHidden();
+});

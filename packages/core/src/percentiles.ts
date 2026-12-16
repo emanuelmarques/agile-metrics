@@ -13,3 +13,11 @@ export function percentileAtLeast(values: number[], p: number): number | null {
 }
 
 export const average = (values: number[]) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : null);
+
+/** The "at least N" levels worth showing: "0 or more" is true of any set, so it is left out. */
+export function atLeastMarks(values: number[], percents: number[]): { percent: number; value: number }[] {
+  return percents.flatMap((percent) => {
+    const value = percentileAtLeast(values, percent);
+    return value ? [{ percent, value }] : [];
+  });
+}

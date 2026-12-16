@@ -1,4 +1,4 @@
-import { histogram, percentileAtLeast, throughputByDay, throughputInsights } from '@agile/core';
+import { atLeastMarks, histogram, throughputByDay,throughputInsights } from '@agile/core';
 import { Chart } from '../components/Chart.tsx';
 import { useLocalControls } from '../components/useLocalControls.ts';
 import { ViewFrame } from '../components/ViewFrame.tsx';
@@ -23,10 +23,7 @@ export function ThroughputHistogram() {
     left -= b.count;
     return share;
   });
-  const lines = [50, 70, 85, 95].flatMap((p) => {
-    const value = percentileAtLeast(counts, p);
-    return value === null ? [] : [{ index: value - bars[0].value, label: `${p}%: ${value}+` }];
-  });
+  const lines = atLeastMarks(counts, [50, 70, 85, 95]).map(({ percent, value }) => ({ index: value - bars[0].value, label: `${percent}%: ${value}+` }));
 
   return (
     <ViewFrame
@@ -35,7 +32,7 @@ export function ThroughputHistogram() {
       local={local}
       insights={throughputInsights(daily)}
       empty={counts.some((c) => c > 0) ? null : 'No item finished in this period with these filters.'}
-      help={<p>On how many days you finished 0 items, 1 item, 2 items and so on. A line marked "85%: 1+" means that on 85% of days at least 1 item was finished. Click a bar to see the items finished on those days.</p>}
+      help={<p>On how many days you finished 0 items, 1 item, 2 items and so on. A line marked "85%: 1+" means that on 85% of days at least 1 item was finished. A level has no line when not even 1 item can be promised for that share of days. Click a bar to see the items finished on those days.</p>}
     >
       <Chart
         name="throughput-histogram"
