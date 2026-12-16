@@ -78,6 +78,26 @@ describe('Jira client retries', () => {
   it('backs off without Retry-After', async () => expect(await run({})).toEqual([1000]));
 });
 
+describe('Jira client errors', () => {
+  const failWith = async (status: number, body: unknown) => {
+    const { fetch } = fakeFetch(() => jsonResponse(body, status));
+    const apiBase = 'https://api.atlassian.com/ex/jira/cloud-1';
+    const client = createJiraClient({ apiBase, email: 'a', token: 'b' }, fetch, async () => {});
+    return client.get('/rest/agile/1.0/board/7/configuration', { q: 'payments' }).then(
+      () => '',
+      (error: Error) => error.message,
+    );
+  };
+  it('says what was asked for, without the address or the search text', async () => {
+    expect(await failWith(404, { errorMessages: ['No such board.'] })).toBe(
+      'Jira could not find what was asked for. No such board. (Request: GET /rest/agile/1.0/board/7/configuration)',
+    );
+  });
+  it('leaves a rejected token message as it is', async () => {
+    expect(await failWith(401, {})).toBe('Jira rejected the email or token. The token may have expired or been revoked.');
+  });
+});
+
 describe('buildJql', () => {
   const today = toDay('2026-12-16');
   it('has no date clause for all history and drops ORDER BY', () => {

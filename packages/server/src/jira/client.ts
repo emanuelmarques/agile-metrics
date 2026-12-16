@@ -55,7 +55,8 @@ async function errorDetail(response: Response): Promise<string> {
 export function createJiraClient(credentials: Credentials, fetch: typeof globalThis.fetch, sleep: Sleep): JiraClient {
   const authorization = `Basic ${Buffer.from(`${credentials.email}:${credentials.token}`).toString('base64')}`;
 
-  async function request(method: string, url: string, body?: unknown): Promise<any> {
+  async function request(method: string, path: string, search: string, body?: unknown): Promise<any> {
+    const url = `${credentials.apiBase}${path}${search}`;
     for (let attempt = 1; ; attempt++) {
       let response: Response;
       try {
@@ -84,16 +85,19 @@ export function createJiraClient(credentials: Credentials, fetch: typeof globalT
         await sleep(retryAfter > 0 ? retryAfter * 1000 : 1000 * 2 ** (attempt - 1));
         continue;
       }
-      throw new JiraError(response.status, describe(response.status, await errorDetail(response)));
+      let message = describe(response.status, await errorDetail(response));
+      // Which request failed tells what is missing. The address and the search text are left out.
+      if (response.status !== 401 && response.status !== 429) message += ` (Request: ${method} ${path})`;
+      throw new JiraError(response.status, message);
     }
   }
 
   return {
     get: (path, query) => {
       const search = query ? `?${new URLSearchParams(Object.entries(query).map(([k, v]) => [k, String(v)]))}` : '';
-      return request('GET', `${credentials.apiBase}${path}${search}`);
+      return request('GET', path, search);
     },
-    post: (path, body) => request('POST', `${credentials.apiBase}${path}`, body),
+    post: (path, body) => request('POST', path, '', body),
   };
 }
 
