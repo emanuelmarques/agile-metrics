@@ -1,6 +1,6 @@
 # agile-metrics: design
 
-Date: 2026-12-16. Status: awaiting approval.
+Date: 2026-12-16. Status: approved.
 
 Feature specification: [features.md](../../features.md).
 
