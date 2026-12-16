@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { AgingWip } from './AgingWip.tsx';
 import { Cfd } from './Cfd.tsx';
 import { CycleHistogram } from './CycleHistogram.tsx';
+import { Dashboard } from './Dashboard.tsx';
 import { Data } from './Data.tsx';
 import { FlowEfficiency } from './FlowEfficiency.tsx';
 import { HeatMap } from './HeatMap.tsx';
@@ -18,6 +19,7 @@ import { WorkItemAge } from './WorkItemAge.tsx';
 const view = (id: ViewId, component: ComponentType) => ({ id, component, ...META[id] });
 
 export const VIEWS = [
+  view('dashboard', Dashboard),
   view('aging-wip', AgingWip),
   view('work-item-age', WorkItemAge),
   view('cycle-time-scatterplot', Scatterplot),

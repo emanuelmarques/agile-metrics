@@ -62,3 +62,25 @@ test('a saved view brings back the chart and its filters', async ({ page }) => {
   await expect(controls.getByLabel('Period')).toHaveValue('last30');
   await controls.getByRole('button', { name: 'Delete Recent delivery' }).click();
 });
+
+test('the dashboard is the first page, and its blocks can be hidden', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: META.dashboard.title })).toBeVisible();
+  for (const block of ['Cycle time', 'Next 30 days', 'Work in progress today', 'Started and finished', 'Work item age', 'Needs attention']) {
+    await expect(page.getByRole('heading', { level: 2, name: block })).toBeVisible();
+  }
+  await expect(page.locator('.tile canvas').first()).toBeVisible();
+  await expect(page.getByRole('cell', { name: /^DEMO-/ }).first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Hide Next 30 days' }).click();
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 2, name: 'Cycle time' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Next 30 days' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show Next 30 days' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Next 30 days' })).toBeVisible();
+
+  await filterOnEpics(page);
+  await expect(page.locator('p.empty')).toBeVisible();
+  expect(errors).toEqual([]);
+});
