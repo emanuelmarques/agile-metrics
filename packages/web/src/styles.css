@@ -338,6 +338,9 @@ dialog header h2 { margin: 0; }
   .topbar { padding: 8px 12px; position: sticky; top: 0; z-index: 30; background: var(--ground); gap: 6px; }
   .status-text { display: none; }
   .topbar .scope select { min-width: 0; max-width: 46vw; }
+  /* Five narrow columns fit a phone once their names may take two lines. */
+  .people th { white-space: normal; vertical-align: bottom; }
+  .people th, .people td { padding: 9px 6px; }
   nav { display: none; }
   nav.open { display: flex; position: static; height: auto; padding: 0 12px 12px; }
   nav .brand { display: none; }

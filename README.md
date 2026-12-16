@@ -51,6 +51,12 @@ Then:
 How each number is calculated is described in the
 [design document](docs/superpowers/specs/2026-12-16-agile-metrics-design.md).
 
+## People
+
+**People** shows, for each assignee, what is in progress and what was finished in the chosen period.
+Choose a name to see their items, or every chart for that person. An item counts for whoever it is
+assigned to now, so these numbers are no measure of individual performance.
+
 ## Several boards
 
 Add one data set per board in **Data sets** → **New data set from Jira**, and switch between them at

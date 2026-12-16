@@ -1,6 +1,7 @@
 /** Menu entries: the chart name, and the question it answers. */
 export const META = {
   dashboard: { title: 'Dashboard', subtitle: 'How are we doing?' },
+  people: { title: 'People', subtitle: 'What is each person working on?' },
   'aging-wip': { title: 'Aging WIP', subtitle: 'What is at risk right now?' },
   'work-item-age': { title: 'Work Item Age', subtitle: 'Is work in progress getting older?' },
   'cycle-time-scatterplot': { title: 'Cycle Time Scatterplot', subtitle: 'How long does an item take?' },

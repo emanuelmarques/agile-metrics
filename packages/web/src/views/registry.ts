@@ -8,6 +8,7 @@ import { FlowEfficiency } from './FlowEfficiency.tsx';
 import { HeatMap } from './HeatMap.tsx';
 import { HowMany } from './HowMany.tsx';
 import { META, type ViewId } from './meta.ts';
+import { People } from './People.tsx';
 import { ProcessBehaviour } from './ProcessBehaviour.tsx';
 import { Scatterplot } from './Scatterplot.tsx';
 import { Throughput } from './Throughput.tsx';
@@ -20,6 +21,7 @@ const view = (id: ViewId, component: ComponentType) => ({ id, component, ...META
 
 export const VIEWS = [
   view('dashboard', Dashboard),
+  view('people', People),
   view('aging-wip', AgingWip),
   view('work-item-age', WorkItemAge),
   view('cycle-time-scatterplot', Scatterplot),
@@ -40,7 +42,7 @@ const group = (label: string | null, ids: ViewId[]) => ({ label, views: ids.map(
 
 /** The menu, by the kind of question the charts answer. */
 export const GROUPS = [
-  group(null, ['dashboard']),
+  group(null, ['dashboard', 'people']),
   group('Work in progress', ['aging-wip', 'work-item-age', 'wip', 'cfd']),
   group('Time', ['cycle-time-scatterplot', 'cycle-time-histogram', 'process-behaviour', 'flow-efficiency', 'heat-map']),
   group('Delivery', ['throughput', 'throughput-histogram']),

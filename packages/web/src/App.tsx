@@ -14,7 +14,8 @@ import { GROUPS, VIEWS } from './views/registry.ts';
 
 function Sidebar({ page, open }: { page: string; open: boolean }) {
   const { link: address } = useApp();
-  const link = (id: string) => ({ href: address(id), 'aria-current': page === id ? ('page' as const) : undefined });
+  // A page may have pages under it, such as one person under People.
+  const link = (id: string) => ({ href: address(id), 'aria-current': page === id || page.startsWith(`${id}/`) ? ('page' as const) : undefined });
   return (
     <nav aria-label="Charts" id="menu" className={open ? 'open' : ''}>
       <a className="brand" href="#/">
@@ -117,7 +118,7 @@ function Page({ page }: { page: string }) {
     if (!dataSet.lastSync) return <p className="empty">This data set has not been synced yet. Use the Sync button above.</p>;
     return <MappingEditor key={dataSet.id} dataSet={dataSet} onSaved={() => {}} />;
   }
-  const view = VIEWS.find((v) => v.id === page) ?? VIEWS[0];
+  const view = VIEWS.find((v) => v.id === page.split('/')[0]) ?? VIEWS[0];
   const Current = view.component;
   return (
     <>

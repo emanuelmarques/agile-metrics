@@ -9,7 +9,7 @@ import { dayAxis, dayTitle } from './common.tsx';
 import { META } from './meta.ts';
 
 const PERCENTILES = [50, 70, 85, 95];
-const STALLED_AFTER = 7;
+export const STALLED_AFTER = 7;
 const BLOCKS = ['Cycle time', 'Next 30 days', 'Work in progress today', 'Started and finished', 'Work item age', 'Needs attention'];
 
 function Figures({ values, lead }: { values: { value: string | number; label: string }[]; lead?: number }) {

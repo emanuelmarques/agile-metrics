@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { META, type ViewId } from '../packages/web/src/views/meta.ts';
 
-const CHARTS = (Object.keys(META) as ViewId[]).filter((id) => id !== 'dashboard' && id !== 'data');
+const CHARTS = (Object.keys(META) as ViewId[]).filter((id) => !['dashboard', 'people', 'data'].includes(id));
 
 test.beforeAll(async ({ request }) => {
   // Views saved by an earlier, interrupted run are removed with the data set.

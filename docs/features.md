@@ -35,6 +35,13 @@ What the application must offer. Calculation rules are in the [design document](
 - "Needs attention" list: items past the 85th percentile, stalled or blocked.
 - Each block can be hidden.
 
+### People
+- One row per assignee, listed by name: items in progress, age of the oldest, items finished in the
+  period and their 85th percentile cycle time.
+- A page per person, with an address of its own: items in progress and why they need attention, items
+  finished, and a button that shows every chart for that person.
+- An item counts for the person it is assigned to now.
+
 ### Aging WIP
 - Items in progress by stage and age.
 - Percentile lines from finished items and per-stage pace bands.

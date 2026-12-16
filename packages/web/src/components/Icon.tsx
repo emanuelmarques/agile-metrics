@@ -6,6 +6,7 @@ const dot = (cx: number, cy: number, r = 1.4) => <circle cx={cx} cy={cy} r={r} f
 // One hand-drawn set. The icon of a chart is a tiny drawing of that chart.
 const ICONS = {
   dashboard: <path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z" />,
+  people: <><circle cx="9" cy="8" r="3" /><path d="M3.5 20a5.5 5.5 0 0 1 11 0M16 5.2a3 3 0 0 1 0 5.6M18 14.6a5.5 5.5 0 0 1 2.5 4.6" /></>,
   'aging-wip': <><path d="M4 4v16h16" />{dot(8, 16)}{dot(12, 10)}{dot(12, 15)}{dot(17, 7)}</>,
   'work-item-age': <><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></>,
   'cycle-time-scatterplot': <><path d="M4 4v16h16M7 8h13" strokeDasharray="0" />{dot(8, 15)}{dot(11, 12)}{dot(14, 16)}{dot(16, 11)}{dot(19, 13)}</>,
