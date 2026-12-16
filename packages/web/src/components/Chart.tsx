@@ -57,7 +57,9 @@ export function Chart({ option, name, height = 420, onItemClick, onZoom }: Props
         ...built,
         xAxis: styled(built.xAxis),
         yAxis: styled(built.yAxis),
-        legend: built.legend && { textStyle: { color: theme.text }, ...built.legend },
+        // The legend gets its own row, so it never sits on the axis name.
+        legend: built.legend ? { textStyle: { color: theme.text }, ...built.legend, top: 8, left: 8 } : { show: false },
+        grid: built.legend ? { ...built.grid, top: 72 } : built.grid,
         tooltip: {
           backgroundColor: theme.surface,
           borderColor: theme.grid,
@@ -66,7 +68,8 @@ export function Chart({ option, name, height = 420, onItemClick, onZoom }: Props
           ...built.tooltip,
         },
       },
-      true,
+      // Merging keeps the range slider alive while it is being dragged.
+      { replaceMerge: ['series', 'xAxis', 'yAxis', 'legend'] },
     );
   });
 

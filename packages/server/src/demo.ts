@@ -28,6 +28,8 @@ function random(seed: number) {
   };
 }
 
+const isWeekend = (day: Day) => [0, 6].includes(dayParts(day).weekday);
+
 export function demoData(today: Day): { dataset: DataSet; items: RawItem[]; statuses: JiraStatus[] } {
   const next = random(42);
   const between = (min: number, max: number) => min + Math.floor(next() * (max - min + 1));
@@ -39,8 +41,7 @@ export function demoData(today: Day): { dataset: DataSet; items: RawItem[]; stat
 
   const items: RawItem[] = [];
   for (let day = today - 270; day <= today; day++) {
-    const weekend = [0, 6].includes(dayParts(day).weekday);
-    const arrivals = weekend ? 0 : pick([0, 1, 1, 2, 2, 3]);
+    const arrivals = isWeekend(day) ? 0 : pick([0, 1, 1, 2, 2, 3]);
     for (let n = 0; n < arrivals; n++) {
       const number = items.length + 1;
       const type = pick(['Story', 'Story', 'Story', 'Bug', 'Bug', 'Task']);
@@ -66,8 +67,9 @@ export function demoData(today: Day): { dataset: DataSet; items: RawItem[]; stat
       items.push(item);
 
       let clock = day;
+      // Durations are counted in working days.
       const move = (to: string, after: number) => {
-        clock += after;
+        for (let left = after; left > 0; left--) do clock++; while (isWeekend(clock));
         if (clock > today) return false;
         item.statusChanges.push({ at: at(clock, 10 + item.statusChanges.length), from: item.statusId, to });
         item.statusId = to;

@@ -25,6 +25,11 @@ describe('sample data', () => {
     expect(dates.every((d) => toDay(d) <= today)).toBe(true);
   });
 
+  it('moves no work at the weekend, like a real team', () => {
+    const moves = demoData(today).items.flatMap((i) => [i.created, ...i.statusChanges.map((c) => c.at)]);
+    expect(moves.filter((at) => [0, 6].includes(new Date(at).getDay()))).toEqual([]);
+  });
+
   it('is loaded through the API without a Jira connection', async () => {
     const { request } = testApp(fakeFetch(() => jsonResponse({}, 500)).fetch);
     const created = (await request('POST', '/api/demo')).json();
