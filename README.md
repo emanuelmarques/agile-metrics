@@ -36,7 +36,8 @@ To look around without Jira, choose **Try with sample data** on the first screen
 2. Choose one of:
    - **Create API token** (classic): the token can do what your account can do.
    - **Create API token with scopes** (recommended): allow reading only, with `read:jira-work`,
-     `read:jira-user`, `read:board-scope:jira-software` and `read:project:jira`.
+     `read:jira-user`, `read:board-scope:jira-software`, `read:board-scope.admin:jira-software` (needed
+     to read a board's columns; it only reads) and `read:project:jira`.
 3. In the app, enter your Jira address, your email, the token and its expiry date, then
    **Test and save**. The app warns you 14 days before the token expires.
 

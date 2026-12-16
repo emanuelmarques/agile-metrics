@@ -54,7 +54,7 @@ export function Connection({ onSaved }: { onSaved?: () => void }) {
         <li>Choose "Create API token", give it a name and an expiry date, and copy it.</li>
         <li>
           For a scoped token, allow reading: <code>read:jira-work</code>, <code>read:jira-user</code>, and for boards{' '}
-          <code>read:board-scope:jira-software</code>, <code>read:project:jira</code>.
+          <code>read:board-scope:jira-software</code>, <code>read:board-scope.admin:jira-software</code>, <code>read:project:jira</code>.
         </li>
       </ol>
       <form onSubmit={submit} className="form">
