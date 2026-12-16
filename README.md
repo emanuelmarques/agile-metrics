@@ -9,6 +9,30 @@ is in [docs/features.md](docs/features.md).
 
 The app only reads from Jira. It never changes anything there.
 
+## Screenshots
+
+All of them show the built-in sample data.
+
+**Dashboard**: what needs attention, cycle time, the forecast and where the work is today.
+
+![Dashboard with the items that need attention, cycle time, forecast and work in progress by stage](docs/screenshots/dashboard.png)
+
+**Aging WIP**: the age of each item in progress against the pace of finished work.
+
+![Aging WIP chart with one column per stage and percentile bands](docs/screenshots/aging-wip.png)
+
+**Cycle Time Scatterplot**: how long items take, with percentiles and a service level.
+
+![Cycle time scatterplot with percentile lines and insights](docs/screenshots/cycle-time-scatterplot.png)
+
+**Monte Carlo**: how many items are likely to be finished by a date.
+
+![Monte Carlo forecast with four confidence levels and the distribution of trials](docs/screenshots/how-many.png)
+
+**People**: what each person has in progress and what they finished.
+
+![People page with one row per person](docs/screenshots/people.png)
+
 ## Requirements
 
 - Windows 10 or 11, or macOS.
