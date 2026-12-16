@@ -44,7 +44,7 @@ Assumed motivation, not yet confirmed: having these metrics without paying a per
 - Requests are rate limited (HTTP 429 with `Retry-After`).
 - Node 24 is installed; Python is not.
 - The product has its own name and visual identity.
-- All documentation is written in English.
+- The interface and all documentation are in English.
 
 ## 4. Approaches considered
 
@@ -145,7 +145,7 @@ The history is read in order, counting item creation as entry into its initial s
 
 ## 8. Interface
 
-The interface is in European Portuguese, keeping the standard English metric and chart names **(builder's call)**. Documentation is in English.
+The interface is in English.
 
 ### First start
 
@@ -160,7 +160,7 @@ Alongside this there is **"Try with sample data"**, without Jira **(builder's ca
 
 Each menu entry is the **chart name**, with the question it answers as a **subtitle**:
 
-| Menu entry | Subtitle (shown in Portuguese) |
+| Menu entry | Subtitle |
 |---|---|
 | Dashboard | How are we doing? |
 | Aging WIP | What is at risk right now? |
@@ -182,7 +182,7 @@ Data sets and the Jira connection sit under a settings area. Each view has a "Ho
 
 ### Insights
 
-Plain-language sentences computed by rules (no AI), next to each chart, shown in Portuguese. For example:
+Plain-language sentences computed by rules (no AI), next to each chart. For example:
 
 - "85% of items finish in 12 days or less."
 - "3 items in progress are already past that value."
