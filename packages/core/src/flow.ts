@@ -123,6 +123,20 @@ export function cfd(items: Item[], stageCount: number, from: Day, to: Day): { da
   return series;
 }
 
+/** Started against finished per month, running totals from the start of the range. */
+export function pace(items: Item[], from: Day, to: Day) {
+  const months = new Map<Day, { started: number; finished: number }>();
+  for (let day = from; day <= to; day++) months.set(bucketStart(day, 'month'), { started: 0, finished: 0 });
+  for (const item of items) {
+    for (const [day, field] of [[item.start, 'started'], [item.end, 'finished']] as const) {
+      if (day !== null && day >= from && day <= to) months.get(bucketStart(day, 'month'))![field]++;
+    }
+  }
+  let started = 0;
+  let finished = 0;
+  return [...months].map(([month, m]) => ({ month, started: (started += m.started), finished: (finished += m.finished) }));
+}
+
 export function cfdSummary(items: Item[], stageCount: number, from: Day, to: Day) {
   const days = Math.max(1, to - from + 1);
   const flow = cfd(items, stageCount, from - 1, to);

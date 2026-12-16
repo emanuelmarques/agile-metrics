@@ -6,3 +6,7 @@ export * from './filters.ts';
 export * from './mapping.ts';
 export * from './percentiles.ts';
 export * from './flow.ts';
+export * from './forecast.ts';
+export * from './behaviour.ts';
+export * from './breakdown.ts';
+export * from './insights.ts';
