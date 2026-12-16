@@ -15,6 +15,8 @@ export interface StoredConnection {
 export interface Meta {
   statuses: JiraStatus[];
   boardColumns: BoardColumn[] | null;
+  /** What the stored items were built from. */
+  signature?: string;
 }
 
 export interface SavedView {

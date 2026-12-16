@@ -1,0 +1,100 @@
+import { randomUUID } from 'node:crypto';
+import type { DataSet, History, Source } from '@agile/core';
+import type { FastifyInstance } from 'fastify';
+import type { Deps } from '../app.ts';
+import { syncDataSet } from '../jira/sync.ts';
+
+interface SyncState {
+  running: boolean;
+  done: number;
+  total: number;
+  phase: string;
+  error: string | null;
+}
+
+const idle: SyncState = { running: false, done: 0, total: 0, phase: '', error: null };
+
+function sourceProblem(source: Source | undefined): string | null {
+  if (source?.kind === 'board' && Number.isInteger(source.boardId)) return null;
+  if (source?.kind === 'filter' && /^\d+$/.test(source.filterId)) return null;
+  if (source?.kind === 'jql' && source.jql?.trim()) return null;
+  if (source?.kind === 'project' && source.projectKey?.trim()) return null;
+  if (source?.kind === 'demo') return null;
+  return 'Choose a board, filter, project or JQL query.';
+}
+
+function historyProblem(history: History | undefined): string | null {
+  if (history?.kind === 'all') return null;
+  if (history?.kind === 'months' && Number.isInteger(history.months) && history.months > 0 && history.months <= 600) return null;
+  if (history?.kind === 'since' && /^\d{4}-\d{2}-\d{2}$/.test(history.date) && !Number.isNaN(Date.parse(history.date))) return null;
+  return 'Choose how much history to read.';
+}
+
+const problem = (dataSet: DataSet) =>
+  (dataSet.name.trim() ? null : 'Give the data set a name.') ?? sourceProblem(dataSet.source) ?? historyProblem(dataSet.history);
+
+export function dataSetRoutes(app: FastifyInstance, deps: Deps) {
+  const { store } = deps;
+  const syncs = new Map<string, SyncState>();
+  type ById = { Params: { id: string }; Body: Partial<DataSet> };
+
+  const find = (id: string) => {
+    const dataSet = store.getDataSet(id);
+    if (!dataSet) throw Object.assign(new Error('Data set not found.'), { statusCode: 404 });
+    return dataSet;
+  };
+
+  const save = (dataSet: DataSet) => {
+    const message = problem(dataSet);
+    if (message) throw Object.assign(new Error(message), { statusCode: 400 });
+    store.saveDataSet(dataSet);
+    return dataSet;
+  };
+
+  const editable = (body: Partial<DataSet>) => {
+    const { name, source, history, excludedTypes, customFields, mapping } = body ?? {};
+    return Object.fromEntries(
+      Object.entries({ name, source, history, excludedTypes, customFields, mapping }).filter(([, v]) => v !== undefined),
+    );
+  };
+
+  app.get('/api/datasets', async () => store.listDataSets());
+
+  app.post<ById>('/api/datasets', async (request) =>
+    save({
+      id: randomUUID(), name: '', source: { kind: 'jql', jql: '' }, history: { kind: 'months', months: 12 },
+      excludedTypes: null, customFields: [], mapping: null, lastSync: null,
+      ...editable(request.body),
+    }),
+  );
+
+  app.put<ById>('/api/datasets/:id', async (request) => save({ ...find(request.params.id), ...editable(request.body) }));
+
+  app.delete<ById>('/api/datasets/:id', async (request) => {
+    store.deleteDataSet(request.params.id);
+    return { ok: true };
+  });
+
+  app.post<ById>('/api/datasets/:id/sync', async (request) => {
+    const { id } = find(request.params.id);
+    if (!syncs.get(id)?.running) {
+      const state: SyncState = { ...idle, running: true, phase: 'Preparing' };
+      syncs.set(id, state);
+      syncDataSet(deps, id, (done, total, phase) => Object.assign(state, { done, total, phase }))
+        .catch((error: Error) => (state.error = error.message))
+        .finally(() => (state.running = false));
+    }
+    return syncs.get(id);
+  });
+
+  app.get<ById>('/api/datasets/:id/sync', async (request) => {
+    const { id, lastSync } = find(request.params.id);
+    return { ...(syncs.get(id) ?? idle), lastSync };
+  });
+
+  app.get<ById>('/api/datasets/:id/items', async (request) => {
+    const { id } = find(request.params.id);
+    const { statuses, boardColumns } = store.getMeta(id);
+    return { items: store.getItems(id), statuses, boardColumns };
+  });
+}

@@ -3,6 +3,8 @@ import fastifyStatic from '@fastify/static';
 import Fastify from 'fastify';
 import { JiraError, type Sleep } from './jira/client.ts';
 import { connectionRoutes } from './routes/connection.ts';
+import { dataSetRoutes } from './routes/datasets.ts';
+import { jiraRoutes } from './routes/jira.ts';
 import type { SecretBox } from './secrets.ts';
 import { protectLocalServer } from './security.ts';
 import type { Store } from './store.ts';
@@ -23,6 +25,8 @@ export function buildApp(deps: Deps & { port: number; webDir?: string }) {
     return reply.code(error.statusCode ?? 500).send({ message: error.message });
   });
   connectionRoutes(app, deps);
+  jiraRoutes(app, deps);
+  dataSetRoutes(app, deps);
   if (deps.webDir && existsSync(deps.webDir)) app.register(fastifyStatic, { root: deps.webDir });
   return app;
 }
