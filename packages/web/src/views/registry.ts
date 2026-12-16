@@ -1,10 +1,17 @@
 import type { ComponentType } from 'react';
 import { AgingWip } from './AgingWip.tsx';
 import { Cfd } from './Cfd.tsx';
+import { CycleHistogram } from './CycleHistogram.tsx';
 import { Data } from './Data.tsx';
+import { FlowEfficiency } from './FlowEfficiency.tsx';
+import { HeatMap } from './HeatMap.tsx';
+import { HowMany } from './HowMany.tsx';
 import { META, type ViewId } from './meta.ts';
+import { ProcessBehaviour } from './ProcessBehaviour.tsx';
 import { Scatterplot } from './Scatterplot.tsx';
 import { Throughput } from './Throughput.tsx';
+import { ThroughputHistogram } from './ThroughputHistogram.tsx';
+import { When } from './When.tsx';
 import { Wip } from './Wip.tsx';
 import { WorkItemAge } from './WorkItemAge.tsx';
 
@@ -14,8 +21,15 @@ export const VIEWS = [
   view('aging-wip', AgingWip),
   view('work-item-age', WorkItemAge),
   view('cycle-time-scatterplot', Scatterplot),
+  view('cycle-time-histogram', CycleHistogram),
+  view('process-behaviour', ProcessBehaviour),
+  view('flow-efficiency', FlowEfficiency),
+  view('heat-map', HeatMap),
   view('throughput', Throughput),
+  view('throughput-histogram', ThroughputHistogram),
   view('wip', Wip),
   view('cfd', Cfd),
+  view('how-many', HowMany),
+  view('when', When),
   view('data', Data),
 ];

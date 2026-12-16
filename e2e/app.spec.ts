@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { META, type ViewId } from '../packages/web/src/views/meta.ts';
 
-const CHARTS: ViewId[] = ['aging-wip', 'work-item-age', 'cycle-time-scatterplot', 'throughput', 'wip', 'cfd'];
+const CHARTS = (Object.keys(META) as ViewId[]).filter((id) => id !== 'dashboard' && id !== 'data');
 
 test.beforeAll(async ({ request }) => {
   expect((await request.post('/api/demo')).ok()).toBe(true);

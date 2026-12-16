@@ -123,6 +123,15 @@ dialog header { display: flex; justify-content: space-between; align-items: cent
 .figures { display: flex; gap: 24px; flex-wrap: wrap; }
 .figure strong { display: block; font-size: 28px; font-variant-numeric: tabular-nums; }
 .figure span { color: var(--muted); font-size: 12px; }
+.controls fieldset { margin: 0; padding: 2px 10px 6px; flex-direction: row; }
+.calendar { display: flex; flex-wrap: wrap; gap: 24px; }
+.calendar table { width: auto; }
+.calendar caption { text-align: left; font-weight: 600; padding-bottom: 4px; }
+.calendar th { position: static; }
+.calendar th, .calendar td { border: 0; padding: 4px 6px; text-align: center; min-width: 40px; height: 40px; }
+.calendar td small { display: block; font-size: 10px; }
+.calendar td.start { text-decoration: underline; }
+.calendar td.marked { background: var(--accent-soft); outline: 1px solid var(--accent); border-radius: 6px; font-weight: 600; }
 @media (max-width: 800px) {
   .layout { grid-template-columns: 1fr; }
   nav { position: static; height: auto; }
